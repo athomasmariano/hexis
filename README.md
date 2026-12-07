@@ -76,4 +76,7 @@ public/sw.js           service worker (offline + notificações)
 - [x] Fase 1: PWA, biblioteca, fichas, registro de séries, timer de descanso, histórico, backup
 - [x] Fase 2: gráficos de evolução, recordes, calendário + sequência, metas, sugestão de progressão
 - [x] Fase 3: medidas e fotos, notificação de descanso com tela bloqueada (Web Push)
+- [x] Extras: tipos de série (aquecimento, drop, falha), bi-set, RIR, anotação fixa, imagens de execução, mapa muscular, conquistas, imagem do treino pra story
 - [ ] Fase 4: sincronização na nuvem (Supabase)
+
+Imagens dos exercícios: free-exercise-db (domínio público), veja `public/exercicios/CREDITOS.md`.

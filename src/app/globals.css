@@ -191,3 +191,14 @@ input[type="number"]::-webkit-outer-spin-button {
 @media (prefers-reduced-motion: reduce) {
   .animate-rise, .animate-pop, .animate-glow, .animate-sheet { animation: none; }
 }
+
+/* animação de 2 quadros dos exercícios (início ↔ fim) */
+@keyframes hx-frames {
+  0%, 42% { opacity: 0; }
+  50%, 92% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.hx-frame { animation: hx-frames 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hx-frame { animation: none; opacity: 0; }
+}

@@ -10,6 +10,8 @@ import { suggestNext } from "@/lib/progression";
 import { LineChart } from "@/components/charts";
 import { Band, Card, Chip, DateTile, Empty, SectionTitle } from "@/components/ui";
 import { IconSpark, IconTrophy } from "@/components/icons";
+import { ExerciseAnimation } from "@/components/ExerciseMedia";
+import { NoteField } from "@/components/NoteField";
 
 type Metric = "carga" | "1rm" | "volume";
 
@@ -24,7 +26,9 @@ export default function Page() {
 function Detalhe() {
   const params = useSearchParams();
   const id = params.get("id") ?? "";
-  const back = params.get("from") === "exercicios" ? { href: "/exercicios/", label: "Exercícios" } : { href: "/progresso/", label: "Progresso" };
+  const from = params.get("from");
+  const back =
+    from === "exercicios" ? { href: "/exercicios/", label: "Exercícios" } : from === "treino" ? { href: "/treino/", label: "Treino" } : { href: "/progresso/", label: "Progresso" };
   const [metric, setMetric] = useState<Metric>("carga");
   const data = useLiveQuery(async () => {
     const [ex, f, settings, sessions] = await Promise.all([db.exercises.get(id), loadFinished(), getSettings(), db.sessions.toArray()]);
@@ -78,6 +82,11 @@ function Detalhe() {
       </Band>
 
       <div className="space-y-6 px-4 pt-5">
+        <Card className="animate-rise p-3">
+          <ExerciseAnimation id={ex.id} name={ex.name} />
+          <NoteField exerciseId={ex.id} initial={ex.note ?? ""} />
+        </Card>
+
         {!history.length ? (
           <Card>
             <Empty title="Sem registros ainda" text="Faça esse exercício num treino e a evolução aparece aqui." />

@@ -41,6 +41,8 @@ export type Exercise = Base & {
   muscle: MuscleGroup;
   equipment: Equipment;
   custom: boolean;
+  /** anotação fixa do exercício (ex: "banco no furo 4") */
+  note?: string;
 };
 
 export type RoutineItem = {
@@ -50,6 +52,8 @@ export type RoutineItem = {
   repMin: number;
   repMax: number;
   restSec: number;
+  /** true = faz bi-set com o exercício seguinte */
+  superset?: boolean;
 };
 
 export type Routine = Base & {
@@ -64,7 +68,10 @@ export type SessionItem = {
   repMin: number;
   repMax: number;
   restSec: number;
+  superset?: boolean;
 };
+
+export type SetKind = "normal" | "warmup" | "drop" | "failure";
 
 export type Session = Base & {
   routineId?: string | null;
@@ -84,6 +91,9 @@ export type SetLog = Base & {
   reps: number | null;
   done: boolean;
   doneAt?: number | null;
+  kind?: SetKind;
+  /** repetições na reserva (quantas ainda sairiam) */
+  rir?: number | null;
 };
 
 // Tabelas das próximas fases já declaradas pra não precisar migrar depois
@@ -165,6 +175,7 @@ export type Settings = {
   defaultRestSec: number;
   weightStep: number;
   weeklyTarget: number;
+  askRir: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -172,6 +183,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultRestSec: 90,
   weightStep: 2.5,
   weeklyTarget: 4,
+  askRir: true,
 };
 
 export async function getSettings(): Promise<Settings> {
@@ -183,3 +195,6 @@ export async function saveSettings(patch: Partial<Settings>) {
   const current = await getSettings();
   await db.settings.put({ key: "prefs", value: { ...current, ...patch } });
 }
+
+/** Série que conta pra volume, recorde e progressão (aquecimento não conta) */
+export const counts = (s: { kind?: SetKind }) => s.kind !== "warmup";

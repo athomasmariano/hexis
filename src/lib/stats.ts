@@ -1,4 +1,4 @@
-import { db, alive, type Goal, type Session, type SetLog } from "./db";
+import { db, alive, counts, type Goal, type Session, type SetLog } from "./db";
 import { startOfWeek } from "./format";
 
 const DAY = 86_400_000;
@@ -15,7 +15,7 @@ export async function loadFinished(): Promise<Finished> {
   const ids = new Set(sessions.map((s) => s.id));
   const setsBySession = new Map<string, SetLog[]>();
   for (const s of await db.sets.toArray()) {
-    if (!alive(s) || !s.done || !ids.has(s.sessionId)) continue;
+    if (!alive(s) || !s.done || !counts(s) || !ids.has(s.sessionId)) continue;
     const arr = setsBySession.get(s.sessionId) ?? [];
     arr.push(s);
     setsBySession.set(s.sessionId, arr);
@@ -196,4 +196,18 @@ export function goalProgress(goal: Goal, f: Finished, now = Date.now()): GoalPro
 
 export async function getActiveGoal() {
   return (await db.goals.toArray()).filter((g) => alive(g) && g.active).sort((a, b) => b.createdAt - a.createdAt)[0] ?? null;
+}
+
+/** Séries feitas por grupo muscular nos últimos N dias (aquecimento já fica de fora em loadFinished) */
+export function muscleSets(f: Finished, muscleOf: Map<string, string>, days = 7, now = Date.now()) {
+  const out: Record<string, number> = {};
+  const from = now - days * DAY;
+  for (const s of f.sessions) {
+    if (s.startedAt < from) continue;
+    for (const x of f.setsBySession.get(s.id) ?? []) {
+      const m = muscleOf.get(x.exerciseId);
+      if (m) out[m] = (out[m] ?? 0) + 1;
+    }
+  }
+  return out;
 }

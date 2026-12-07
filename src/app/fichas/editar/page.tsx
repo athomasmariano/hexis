@@ -7,6 +7,7 @@ import { db, uid, stamp, getSettings, type RoutineItem } from "@/lib/db";
 import { fmtRest } from "@/lib/format";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { Band, Button, Card, Empty, MuscleBadge, MuscleTag, Stepper } from "@/components/ui";
+import { ExerciseThumb } from "@/components/ExerciseMedia";
 import { IconChevronDown, IconChevronUp, IconPlus, IconTrash } from "@/components/icons";
 
 export default function Page() {
@@ -52,11 +53,12 @@ function Editor() {
 
   const save = async () => {
     const now = Date.now();
+    const clean = items.map((it, i) => (i === items.length - 1 ? { ...it, superset: false } : it));
     if (id) {
-      await db.routines.update(id, { name: name.trim() || "Sem nome", items, updatedAt: now });
+      await db.routines.update(id, { name: name.trim() || "Sem nome", items: clean, updatedAt: now });
     } else {
       const count = await db.routines.count();
-      await db.routines.add({ id: uid(), ...stamp(), name: name.trim() || "Sem nome", order: count, items });
+      await db.routines.add({ id: uid(), ...stamp(), name: name.trim() || "Sem nome", order: count, items: clean });
     }
     router.push("/fichas/");
   };
@@ -98,7 +100,7 @@ function Editor() {
             <Card key={it.id} className="animate-rise p-4">
               <div className="flex items-start gap-3">
                 <div className="relative">
-                  <MuscleBadge muscle={ex?.muscle} size={46} />
+                  <ExerciseThumb id={ex?.id} muscle={ex?.muscle} size={50} />
                   <span className="grad-royal absolute -top-1.5 -left-1.5 grid h-5 w-5 place-items-center rounded-full font-display text-[11px] font-extrabold text-white ring-2 ring-white">
                     {i + 1}
                   </span>
@@ -139,6 +141,22 @@ function Editor() {
                   <Stepper value={it.restSec} min={15} max={600} step={15} format={fmtRest} onChange={(n) => patch(it.id, { restSec: n })} />
                 </Row>
               </div>
+              {i < items.length - 1 && (
+                <button
+                  onClick={() => patch(it.id, { superset: !it.superset })}
+                  className={`press mt-3 flex w-full items-center justify-between rounded-[14px] px-3.5 py-2.5 text-left ${it.superset ? "grad-royal text-white shadow-glow" : "bg-soft text-ink-2"}`}
+                >
+                  <span>
+                    <span className="block text-[14px] font-bold">Bi-set com o próximo</span>
+                    <span className={`block text-[12px] ${it.superset ? "text-white/80" : "text-muted"}`}>
+                      {it.superset ? `Junto com ${exercises?.get(items[i + 1].exerciseId)?.name ?? "o próximo"}, sem descanso entre eles` : "Faz os dois em sequência, descansa no fim"}
+                    </span>
+                  </span>
+                  <span className={`relative h-[26px] w-[44px] shrink-0 rounded-full ${it.superset ? "bg-white/30" : "bg-line"}`}>
+                    <span className={`absolute top-[2px] h-[22px] w-[22px] rounded-full bg-white shadow transition-all ${it.superset ? "left-[20px]" : "left-[2px]"}`} />
+                  </span>
+                </button>
+              )}
             </Card>
           );
         })}

@@ -92,3 +92,18 @@ export const IconTrend = (p: P) => (
 export const IconSpark = (p: P) => (
   <svg {...base(p)}><path d="M12 3.5 13.8 9l5.7 1.5-5.7 1.6L12 17.5l-1.8-5.4-5.7-1.6L10.2 9Z" /><path d="M19 16v4M17 18h4" /></svg>
 );
+export const IconPin = (p: P) => (
+  <svg {...base(p)}><path d="M9 3.5h6l-1 6 3 3H7l3-3-1-6ZM12 12.5V21" /></svg>
+);
+export const IconLink = (p: P) => (
+  <svg {...base(p)}><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1" /><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" /></svg>
+);
+export const IconImage = (p: P) => (
+  <svg {...base(p)}><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" /></svg>
+);
+export const IconMedal = (p: P) => (
+  <svg {...base(p)}><circle cx="12" cy="15" r="5.5" /><path d="M8.5 10.5 6 3.5h4l2 5M15.5 10.5 18 3.5h-4l-2 5" /><path d="m12 12.6.8 1.6 1.7.2-1.3 1.2.4 1.7-1.6-.9-1.6.9.4-1.7-1.3-1.2 1.7-.2Z" /></svg>
+);
+export const IconLock = (p: P) => (
+  <svg {...base(p)}><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>
+);

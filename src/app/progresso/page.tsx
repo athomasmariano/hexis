@@ -5,12 +5,17 @@ import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, getSettings } from "@/lib/db";
 import { fmtDuration, fmtKg, fmtVolume } from "@/lib/format";
-import { allRecords, getActiveGoal, goalProgress, loadFinished, setsVolume, trainedDaysInMonth, weekStreak, weeklyBuckets } from "@/lib/stats";
+import { allRecords, getActiveGoal, goalProgress, loadFinished, muscleSets, setsVolume, trainedDaysInMonth, weekStreak, weeklyBuckets } from "@/lib/stats";
+import { BodyMap } from "@/components/BodyMap";
+import { Medal } from "@/components/Medal";
+import { ShareCard } from "@/components/ShareCard";
+import { computeAchievements } from "@/lib/achievements";
 import { BarChart } from "@/components/charts";
 import { GoalCard, GoalSheet } from "@/components/goals";
 import { BodyTab } from "@/components/body";
 import { Band, Card, DateTile, Empty, MuscleBadge, SectionTitle } from "@/components/ui";
-import { IconCalendar, IconChevronDown, IconChevronLeft, IconChevronRight, IconFlame, IconTarget, IconTrophy } from "@/components/icons";
+import { ExerciseThumb } from "@/components/ExerciseMedia";
+import { IconCalendar, IconChevronDown, IconChevronLeft, IconChevronRight, IconFlame, IconImage, IconTarget, IconTrophy } from "@/components/icons";
 
 type Tab = "resumo" | "exercicios" | "corpo" | "historico";
 
@@ -56,7 +61,7 @@ export default function Progresso() {
       </Band>
 
       <div className="px-4 pt-5">
-        {tab === "resumo" && <Resumo f={f} target={settings.weeklyTarget} goal={goal} />}
+        {tab === "resumo" && <Resumo f={f} target={settings.weeklyTarget} goal={goal} exercises={exercises} />}
         {tab === "exercicios" && <Exercicios f={f} exercises={exercises} />}
         {tab === "corpo" && <BodyTab />}
         {tab === "historico" && <Historico f={f} exercises={exercises} />}
@@ -66,7 +71,7 @@ export default function Progresso() {
 }
 
 /* ---------------- Resumo ---------------- */
-function Resumo({ f, target, goal }: { f: Awaited<ReturnType<typeof loadFinished>>; target: number; goal: Awaited<ReturnType<typeof getActiveGoal>> }) {
+function Resumo({ f, target, goal, exercises }: { f: Awaited<ReturnType<typeof loadFinished>>; target: number; goal: Awaited<ReturnType<typeof getActiveGoal>>; exercises: Map<string, { muscle: string }> }) {
   const [goalSheet, setGoalSheet] = useState(false);
   const [month, setMonth] = useState(() => {
     const d = new Date();
@@ -124,6 +129,17 @@ function Resumo({ f, target, goal }: { f: Awaited<ReturnType<typeof loadFinished
           </span>
           <p className="tabular mt-3 font-display text-[30px] leading-none font-extrabold tracking-[-0.03em]">{trainedDaysInMonth(f, new Date().getFullYear(), new Date().getMonth()).size}</p>
           <p className="mt-1 text-[13px] leading-snug font-medium text-muted">dias treinados neste mês</p>
+        </Card>
+      </section>
+
+      <AchievementsPreview />
+
+      {/* Mapa muscular */}
+      <section className="animate-rise" style={{ animationDelay: "80ms" }}>
+        <SectionTitle>Mapa muscular</SectionTitle>
+        <Card className="p-4">
+          <p className="mb-1 text-[13px] text-muted">Séries por músculo nos últimos 7 dias</p>
+          <BodyMap sets={muscleSets(f, new Map([...exercises].map(([id, e]) => [id, e.muscle])))} />
         </Card>
       </section>
 
@@ -244,7 +260,7 @@ function Exercicios({ f, exercises }: { f: Awaited<ReturnType<typeof loadFinishe
               className="press animate-rise flex items-center gap-3.5 rounded-[22px] bg-card p-4 shadow-card"
               style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
             >
-              <MuscleBadge muscle={ex?.muscle} size={44} />
+              <ExerciseThumb id={r.exerciseId} muscle={ex?.muscle} size={48} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-display text-[16px] font-bold tracking-[-0.01em]">{ex?.name ?? "—"}</p>
                 <p className="text-[13px] text-muted">
@@ -270,6 +286,7 @@ function Exercicios({ f, exercises }: { f: Awaited<ReturnType<typeof loadFinishe
 /* ---------------- Histórico ---------------- */
 function Historico({ f, exercises }: { f: Awaited<ReturnType<typeof loadFinished>>; exercises: Map<string, { name: string; muscle: string }> }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [share, setShare] = useState<string | null>(null);
   const sessions = [...f.sessions].reverse();
   if (!sessions.length)
     return (
@@ -299,13 +316,19 @@ function Historico({ f, exercises }: { f: Awaited<ReturnType<typeof loadFinished
             </button>
             {isOpen && (
               <div className="animate-fade space-y-3 border-t border-line bg-soft/40 px-4 py-4">
+                <button
+                  onClick={() => setShare(s.id)}
+                  className="press flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-white font-display text-[14px] font-bold text-royal shadow-card"
+                >
+                  <IconImage size={17} /> Gerar imagem pra compartilhar
+                </button>
                 {s.items.map((it) => {
                   const its = sets.filter((x) => x.itemId === it.id).sort((a, b) => a.idx - b.idx);
                   if (!its.length) return null;
                   const ex = exercises.get(it.exerciseId);
                   return (
                     <Link key={it.id} href={`/exercicios/detalhe/?id=${it.exerciseId}`} className="flex gap-3">
-                      <MuscleBadge muscle={ex?.muscle} size={34} />
+                      <ExerciseThumb id={it.exerciseId} muscle={ex?.muscle} size={36} />
                       <div className="min-w-0 flex-1">
                         <p className="text-[15px] font-semibold">{ex?.name}</p>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -324,6 +347,7 @@ function Historico({ f, exercises }: { f: Awaited<ReturnType<typeof loadFinished
           </Card>
         );
       })}
+      {share && <ShareCard sessionId={share} onClose={() => setShare(null)} />}
     </div>
   );
 }
@@ -334,5 +358,50 @@ function BandStat({ label, value, accent }: { label: string; value: string; acce
       <p className={`text-[10.5px] font-bold uppercase tracking-[0.12em] ${accent ? "text-white/80" : "text-ice/60"}`}>{label}</p>
       <p className="tabular mt-0.5 truncate font-display text-[21px] leading-tight font-extrabold tracking-[-0.025em]">{value}</p>
     </div>
+  );
+}
+
+function AchievementsPreview() {
+  const data = useLiveQuery(() => computeAchievements(), []);
+  if (!data) return null;
+  const unlocked = data.list.filter((a) => a.unlocked).sort((a, b) => (b.unlockedAt ?? 0) - (a.unlockedAt ?? 0));
+  const nextOne = data.list.filter((a) => !a.unlocked).sort((a, b) => b.current / b.goal - a.current / a.goal)[0];
+  return (
+    <section className="animate-rise" style={{ animationDelay: "70ms" }}>
+      <SectionTitle
+        action={
+          <Link href="/conquistas/" className="text-[15px] font-semibold text-royal">
+            Ver todas
+          </Link>
+        }
+      >
+        Conquistas
+      </SectionTitle>
+      <Link href="/conquistas/" className="press block rounded-[24px] bg-card p-4 shadow-card">
+        <div className="flex items-center gap-2">
+          {unlocked.slice(0, 4).map((a) => (
+            <Medal key={a.id} a={a} size={50} />
+          ))}
+          {!unlocked.length && nextOne && <Medal a={nextOne} size={50} />}
+          <div className="ml-1.5 min-w-0 flex-1">
+            <p className="tabular font-display text-[22px] leading-none font-extrabold tracking-[-0.02em]">
+              {unlocked.length}
+              <span className="text-[14px] font-bold text-muted">/{data.list.length}</span>
+            </p>
+            <p className="mt-0.5 text-[12.5px] text-muted">desbloqueadas</p>
+          </div>
+        </div>
+        {nextOne && (
+          <div className="mt-3 rounded-[14px] bg-soft px-3 py-2.5">
+            <p className="text-[12.5px] text-muted">
+              Próxima: <span className="font-bold text-ink">{nextOne.title}</span> · {nextOne.progressLabel}
+            </p>
+            <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white">
+              <span className="block h-full rounded-full bg-royal" style={{ width: `${Math.min(100, (nextOne.current / nextOne.goal) * 100)}%` }} />
+            </span>
+          </div>
+        )}
+      </Link>
+    </section>
   );
 }

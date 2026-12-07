@@ -8,6 +8,7 @@ import { MUSCLES } from "@/lib/seed";
 import { muscleColor } from "@/lib/theme";
 import { CreateExercise, SearchField, norm } from "@/components/ExercisePicker";
 import { Band, BandAction, Chip, MuscleBadge } from "@/components/ui";
+import { ExerciseThumb } from "@/components/ExerciseMedia";
 import { IconPlus, IconTrash } from "@/components/icons";
 
 export default function Exercicios() {
@@ -71,7 +72,7 @@ export default function Exercicios() {
             <ul className="overflow-hidden rounded-[22px] bg-card shadow-card">
               {list.map((e, i) => (
                 <li key={e.id} className={`flex items-center gap-3 px-4 py-3 ${i ? "border-t border-line" : ""}`}>
-                  <MuscleBadge muscle={e.muscle} size={38} />
+                  <ExerciseThumb id={e.id} muscle={e.muscle} size={44} />
                   <Link href={`/exercicios/detalhe/?id=${e.id}&from=exercicios`} className="min-w-0 flex-1 active:opacity-70">
                     <p className="truncate text-[15.5px] font-semibold">{e.name}</p>
                     <p className="text-[13px] text-muted">

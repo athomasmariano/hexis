@@ -36,7 +36,7 @@ export default function Hoje() {
   const recentStats = useLiveQuery(async () => {
     const out: Record<string, { volume: number; sets: number }> = {};
     for (const s of (finished ?? []).slice(0, 4)) {
-      const sets = (await db.sets.where("sessionId").equals(s.id).toArray()).filter((x) => alive(x) && x.done);
+      const sets = (await db.sets.where("sessionId").equals(s.id).toArray()).filter((x) => alive(x) && x.done && x.kind !== "warmup");
       out[s.id] = { volume: sets.reduce((a, x) => a + (x.weight ?? 0) * (x.reps ?? 0), 0), sets: sets.length };
     }
     return out;

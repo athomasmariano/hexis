@@ -20,7 +20,7 @@ export function TabBar() {
     <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[max(env(safe-area-inset-bottom),12px)]">
       <div className="pointer-events-auto mx-auto flex w-[calc(100%-32px)] max-w-[440px] items-center justify-between rounded-[26px] bg-navy/92 p-1.5 shadow-float backdrop-blur-xl">
         {TABS.map(({ href, label, Icon }) => {
-          const detail = norm.startsWith("/exercicios/detalhe");
+          const detail = norm.startsWith("/exercicios/detalhe") || norm.startsWith("/conquistas");
           const active =
             href === "/"
               ? norm === "/"

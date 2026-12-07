@@ -15,7 +15,7 @@ export type Suggestion = {
  * - senão → mantém a carga e busca +1 repetição
  */
 export function suggestNext(prev: SetLog[] | undefined, repMin: number, repMax: number, step: number): Suggestion | null {
-  const sets = (prev ?? []).filter((s) => (s.reps ?? 0) > 0);
+  const sets = (prev ?? []).filter((s) => (s.reps ?? 0) > 0 && s.kind !== "warmup");
   if (!sets.length) return null;
   const top = Math.max(...sets.map((s) => s.weight ?? 0));
   const atTop = sets.filter((s) => (s.weight ?? 0) === top);

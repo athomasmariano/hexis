@@ -1,6 +1,6 @@
 // Service worker do Hexis: deixa o app abrir e funcionar sem internet.
-const VERSION = "hexis-v4";
-const CORE = ["/", "/fichas/", "/exercicios/", "/fichas/editar/", "/treino/", "/progresso/", "/ajustes/", "/exercicios/detalhe/", "/manifest.webmanifest"];
+const VERSION = "hexis-v5";
+const CORE = ["/", "/fichas/", "/exercicios/", "/fichas/editar/", "/treino/", "/progresso/", "/ajustes/", "/exercicios/detalhe/", "/conquistas/", "/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

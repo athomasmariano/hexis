@@ -6,7 +6,7 @@ import { getSettings, saveSettings } from "@/lib/db";
 import { exportBackup, importBackup } from "@/lib/backup";
 import { fmtRest } from "@/lib/format";
 import { Band, Card, IconTile, Stepper } from "@/components/ui";
-import { IconClock, IconDownload, IconDumbbell, IconFlame, IconShare, IconUpload } from "@/components/icons";
+import { IconClock, IconDownload, IconDumbbell, IconFlame, IconShare, IconSpark, IconUpload } from "@/components/icons";
 import { disablePush, enablePush, getPushState, sendTestPush, type PushState } from "@/lib/push";
 
 export default function Ajustes() {
@@ -71,6 +71,9 @@ export default function Ajustes() {
           <Row icon={<IconClock size={18} />} gradient="linear-gradient(140deg,#0e7fa8,#38c7e8)" label="Descanso padrão" hint="Pra exercícios novos">
             <Stepper value={settings.defaultRestSec} min={15} max={600} step={15} format={fmtRest} onChange={(n) => saveSettings({ defaultRestSec: n })} />
           </Row>
+          <Row icon={<IconSpark size={18} />} gradient="linear-gradient(140deg,#1438a6,#5aa9ff)" label="Perguntar RIR" hint="Reps na reserva depois de cada série">
+            <Switch on={settings.askRir} onChange={(v) => saveSettings({ askRir: v })} label="Perguntar RIR" />
+          </Row>
           <Row icon={<IconDumbbell size={18} />} gradient="linear-gradient(140deg,#4f46e5,#7aa2ff)" label="Incremento" hint="Pra sugerir progressão">
             <Stepper
               value={settings.weightStep}
@@ -131,7 +134,7 @@ export default function Ajustes() {
 
         <div className="pt-2 pb-2 text-center">
           <p className="font-display text-[15px] font-extrabold tracking-[-0.01em] text-ink-2">
-            Hexis <span className="font-semibold text-muted">0.4</span>
+            Hexis <span className="font-semibold text-muted">0.5</span>
           </p>
           <p className="mt-0.5 text-[13px] text-muted">
             <span className="italic">ἕξις</span>: aquilo que você se torna pela repetição
@@ -246,5 +249,19 @@ function PushRow() {
       )}
       {note && <p className="border-t border-line px-4 py-2.5 text-[13px] font-medium text-ink-2">{note}</p>}
     </>
+  );
+}
+
+function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+      className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors ${on ? "grad-royal" : "bg-line"}`}
+    >
+      <span className={`absolute top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.2)] transition-all ${on ? "left-[22px]" : "left-[2px]"}`} />
+    </button>
   );
 }

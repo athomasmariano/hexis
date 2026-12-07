@@ -6,6 +6,7 @@ import { db, alive, uid, stamp, type Equipment, type MuscleGroup } from "@/lib/d
 import { EQUIPMENTS, MUSCLES } from "@/lib/seed";
 import { muscleColor } from "@/lib/theme";
 import { Button, Chip, MuscleBadge, Sheet } from "./ui";
+import { ExerciseThumb } from "./ExerciseMedia";
 import { IconCheck, IconPlus, IconSearch } from "./icons";
 
 export const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -95,7 +96,7 @@ export function ExercisePicker({
             return (
               <li key={e.id} className={i ? "border-t border-line" : ""}>
                 <button onClick={() => toggle(e.id)} className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${on ? "bg-tint/70" : "active:bg-soft"}`}>
-                  <MuscleBadge muscle={e.muscle} size={40} />
+                  <ExerciseThumb id={e.id} muscle={e.muscle} size={44} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[16px] font-semibold">{e.name}</p>
                     <p className="text-[13px] text-muted">

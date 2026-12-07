@@ -51,6 +51,7 @@ export async function startSession(routine?: Routine | null) {
     repMin: it.repMin,
     repMax: it.repMax,
     restSec: it.restSec,
+    superset: it.superset ?? false,
   }));
   const session: Session = {
     id,
@@ -109,7 +110,7 @@ export async function removeSet(setId: string) {
   await db.sets.update(setId, { deletedAt: now, updatedAt: now });
 }
 
-export async function updateSet(setId: string, patch: Partial<Pick<SetLog, "weight" | "reps" | "done">>) {
+export async function updateSet(setId: string, patch: Partial<Pick<SetLog, "weight" | "reps" | "done" | "kind" | "rir">>) {
   const extra: Partial<SetLog> = { updatedAt: Date.now() };
   if (patch.done === true) extra.doneAt = Date.now();
   if (patch.done === false) extra.doneAt = null;
@@ -138,7 +139,7 @@ export async function discardSession(sessionId: string) {
 }
 
 export function sessionStats(sets: SetLog[]) {
-  const done = sets.filter((s) => s.done && alive(s));
+  const done = sets.filter((s) => s.done && alive(s) && s.kind !== "warmup");
   const volume = done.reduce((acc, s) => acc + (s.weight ?? 0) * (s.reps ?? 0), 0);
   return { sets: done.length, volume };
 }
@@ -154,4 +155,31 @@ export async function nextRoutine() {
   if (!last) return routines[0];
   const i = routines.findIndex((r) => r.id === last.routineId);
   return routines[(i + 1) % routines.length] ?? routines[0];
+}
+
+export async function toggleSuperset(sessionId: string, itemId: string) {
+  const session = await db.sessions.get(sessionId);
+  if (!session) return;
+  await db.sessions.update(sessionId, {
+    items: session.items.map((it) => (it.id === itemId ? { ...it, superset: !it.superset } : it)),
+    updatedAt: Date.now(),
+  });
+}
+
+export async function saveExerciseNote(exerciseId: string, note: string) {
+  await db.exercises.update(exerciseId, { note: note.trim() || undefined, updatedAt: Date.now() });
+}
+
+/** Grupos de bi-set: [[item], [item, item], …] na ordem da sessão */
+export function groupItems<T extends { superset?: boolean }>(items: T[]): T[][] {
+  const out: T[][] = [];
+  let cur: T[] = [];
+  items.forEach((it, i) => {
+    cur.push(it);
+    if (!it.superset || i === items.length - 1) {
+      out.push(cur);
+      cur = [];
+    }
+  });
+  return out;
 }
