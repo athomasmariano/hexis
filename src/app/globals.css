@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+/*
+ * Hexis — sistema visual
+ * Base clara com tinta azul-marinho, um azul royal vibrante como cor de ação
+ * e gradientes profundos (marinho → royal) nos momentos de destaque.
+ */
+@theme {
+  --color-bg: #f1f4fa;
+  --color-card: #ffffff;
+  --color-ink: #0a1630;
+  --color-ink-2: #34425f;
+  --color-muted: #8390a9;
+  --color-line: #e3e8f2;
+  --color-soft: #edf1f8;
+
+  --color-navy: #071534;
+  --color-navy-2: #0d2353;
+  --color-royal: #2f6bff;
+  --color-royal-2: #1d4fd8;
+  --color-sky: #5aa9ff;
+  --color-ice: #cfe2ff;
+  --color-tint: #e8efff;
+  --color-danger: #e5484d;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans Variable", "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(10, 22, 48, 0.04), 0 8px 24px -12px rgba(10, 22, 48, 0.12);
+  --shadow-float: 0 18px 40px -16px rgba(7, 21, 52, 0.35);
+  --shadow-glow: 0 12px 28px -10px rgba(47, 107, 255, 0.65);
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+@layer base {
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* evita zoom automático no iOS (utilitários podem aumentar) */
+  }
+}
+
+/* a Plus Jakarta com tracking negativo deixa o espaço entre palavras curto demais */
+.font-display {
+  word-spacing: 0.06em;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 14px);
+}
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 14px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* ---------- Superfícies ---------- */
+
+/* faixa azul-marinho do topo das telas */
+.band {
+  position: relative;
+  overflow: hidden;
+  color: white;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(90, 169, 255, 0.45) 0%, rgba(90, 169, 255, 0) 55%),
+    radial-gradient(80% 70% at 0% 100%, rgba(47, 107, 255, 0.35) 0%, rgba(47, 107, 255, 0) 60%),
+    linear-gradient(160deg, #071534 0%, #0d2353 55%, #163a8f 100%);
+  border-bottom-left-radius: 32px;
+  border-bottom-right-radius: 32px;
+}
+/* textura sutil de linhas, lembrando a grade de uma anilha/placa */
+.band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(180deg, black 0%, transparent 85%);
+  pointer-events: none;
+}
+.band > * {
+  position: relative;
+}
+
+.surface-navy {
+  background:
+    radial-gradient(90% 50% at 100% 0%, rgba(90, 169, 255, 0.22) 0%, rgba(90, 169, 255, 0) 60%),
+    radial-gradient(70% 40% at 0% 30%, rgba(47, 107, 255, 0.18) 0%, rgba(47, 107, 255, 0) 60%),
+    linear-gradient(180deg, #071534 0%, #0a1c44 60%, #071534 100%);
+  background-attachment: fixed;
+}
+
+.grad-royal {
+  background: linear-gradient(135deg, #3d7bff 0%, #2f6bff 45%, #1d4fd8 100%);
+}
+.grad-hero {
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(120, 190, 255, 0.55) 0%, rgba(120, 190, 255, 0) 55%),
+    linear-gradient(145deg, #0b2152 0%, #1a46b8 60%, #2f6bff 100%);
+}
+.grad-text {
+  background: linear-gradient(90deg, #ffffff 0%, #cfe2ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.shadow-card {
+  box-shadow: var(--shadow-card);
+}
+.shadow-float {
+  box-shadow: var(--shadow-float);
+}
+.shadow-glow {
+  box-shadow: var(--shadow-glow);
+}
+
+/* ---------- Movimento ---------- */
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop {
+  0% { transform: scale(0.7); }
+  55% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+.animate-sheet { animation: sheet-up 0.32s cubic-bezier(0.2, 0.85, 0.2, 1); }
+.animate-fade { animation: fade-in 0.22s ease-out; }
+.animate-rise { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.animate-pop { animation: pop 0.34s cubic-bezier(0.3, 0.7, 0.3, 1.2); }
+.animate-glow { animation: glow-pulse 3.2s ease-in-out infinite; }
+
+.press {
+  transition: transform 0.14s ease, opacity 0.14s ease, background-color 0.2s ease;
+}
+.press:active {
+  transform: scale(0.965);
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise, .animate-pop, .animate-glow, .animate-sheet { animation: none; }
+}
