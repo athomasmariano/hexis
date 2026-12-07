@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
-// Fase 1: app 100% estático (roda offline, sem servidor).
-// Na fase 3 (notificações push) removemos o `output: "export"` pra ligar as rotas de API na Vercel.
+// As telas continuam pré-renderizadas (abrem offline pelo service worker).
+// As rotas em /api/push rodam na Vercel e cuidam das notificações de descanso.
 const nextConfig: NextConfig = {
-  output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
 };

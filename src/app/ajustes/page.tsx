@@ -7,6 +7,7 @@ import { exportBackup, importBackup } from "@/lib/backup";
 import { fmtRest } from "@/lib/format";
 import { Band, Card, IconTile, Stepper } from "@/components/ui";
 import { IconClock, IconDownload, IconDumbbell, IconFlame, IconShare, IconUpload } from "@/components/icons";
+import { disablePush, enablePush, getPushState, sendTestPush, type PushState } from "@/lib/push";
 
 export default function Ajustes() {
   const settings = useLiveQuery(() => getSettings(), []);
@@ -82,6 +83,10 @@ export default function Ajustes() {
           </Row>
         </Group>
 
+        <Group title="Notificações">
+          <PushRow />
+        </Group>
+
         <Group title="Seus dados">
           <button className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left active:bg-soft" onClick={() => exportBackup()}>
             <IconTile gradient="linear-gradient(140deg,#0b2152,#2f6bff)">
@@ -121,12 +126,12 @@ export default function Ajustes() {
         </Group>
         {msg && <p className="-mt-3 px-2 text-[14px] font-semibold text-royal">{msg}</p>}
         <p className="-mt-3 px-2 text-[13px] leading-snug text-muted">
-          Tudo fica guardado só no seu iPhone{persisted ? ", protegido contra limpeza automática" : ""}. A sincronização com a nuvem entra numa próxima versão; até lá, exporte um backup de vez em quando.
+          Tudo fica guardado só no seu iPhone{persisted ? ", protegido contra limpeza automática" : ""}. O backup leva treinos, fichas e medidas; as fotos ficam só no aparelho. A sincronização com a nuvem entra numa próxima versão.
         </p>
 
         <div className="pt-2 pb-2 text-center">
           <p className="font-display text-[15px] font-extrabold tracking-[-0.01em] text-ink-2">
-            Hexis <span className="font-semibold text-muted">0.3</span>
+            Hexis <span className="font-semibold text-muted">0.4</span>
           </p>
           <p className="mt-0.5 text-[13px] text-muted">
             <span className="italic">ἕξις</span>: aquilo que você se torna pela repetição
@@ -165,5 +170,81 @@ function Row({ icon, gradient, label, hint, children }: { icon: React.ReactNode;
       </div>
       {children}
     </div>
+  );
+}
+
+const PUSH_HINT: Record<PushState, string> = {
+  on: "Avisa quando o descanso acaba, mesmo com a tela bloqueada",
+  off: "Avisa quando o descanso acaba, mesmo com a tela bloqueada",
+  "not-installed": "Instale o Hexis na Tela de Início pra ativar",
+  unsupported: "Este navegador não suporta notificações",
+  "no-server": "Falta configurar as chaves no servidor (veja o README)",
+  denied: "Bloqueadas. Libere em Ajustes do iPhone › Notificações › Hexis",
+};
+
+function PushRow() {
+  const [state, setState] = useState<PushState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    getPushState().then(setState);
+  }, []);
+  if (!state) return <div className="h-[68px]" />;
+  const toggleable = state === "on" || state === "off";
+
+  const toggle = async () => {
+    setBusy(true);
+    setNote("");
+    try {
+      if (state === "on") {
+        await disablePush();
+        setState("off");
+      } else setState(await enablePush());
+    } catch (e) {
+      setNote((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="flex items-center gap-3 px-4 py-3.5">
+        <IconTile gradient="linear-gradient(140deg,#0b2152,#5aa9ff)">
+          <IconClock size={18} />
+        </IconTile>
+        <div className="min-w-0 flex-1">
+          <p className="text-[15.5px] leading-tight font-semibold">Fim do descanso</p>
+          <p className="text-[12.5px] leading-snug text-muted">{PUSH_HINT[state]}</p>
+        </div>
+        <button
+          role="switch"
+          aria-checked={state === "on"}
+          aria-label="Notificação de fim do descanso"
+          disabled={!toggleable || busy}
+          onClick={toggle}
+          className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors disabled:opacity-40 ${state === "on" ? "grad-royal" : "bg-line"}`}
+        >
+          <span className={`absolute top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.2)] transition-all ${state === "on" ? "left-[22px]" : "left-[2px]"}`} />
+        </button>
+      </div>
+      {state === "on" && (
+        <button
+          onClick={async () => {
+            setNote("");
+            try {
+              await sendTestPush();
+              setNote("Teste enviado. Bloqueie a tela: o aviso chega em uns 5 segundos.");
+            } catch (e) {
+              setNote((e as Error).message);
+            }
+          }}
+          className="flex w-full items-center border-t border-line px-4 py-3 text-left text-[15px] font-semibold text-royal active:bg-soft"
+        >
+          Enviar notificação de teste
+        </button>
+      )}
+      {note && <p className="border-t border-line px-4 py-2.5 text-[13px] font-medium text-ink-2">{note}</p>}
+    </>
   );
 }

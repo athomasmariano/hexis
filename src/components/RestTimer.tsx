@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { fmtClock } from "@/lib/format";
 import { Ring } from "./ui";
 import { IconCheck, IconClock } from "./icons";
+import { cancelRestPush, scheduleRestPush } from "@/lib/push";
 
 type RestState = { endsAt: number; total: number; label: string } | null;
 const KEY = "hexis.rest";
@@ -23,7 +24,10 @@ const write = (s: RestState) => {
   } catch {}
   window.dispatchEvent(new Event("hexis-rest"));
 };
-export const clearRest = () => write(null);
+export const clearRest = () => {
+  write(null);
+  cancelRestPush();
+};
 
 let audioCtx: AudioContext | null = null;
 /** O iOS só deixa tocar som depois de um toque do usuário; chamamos isso ao marcar a série. */
@@ -53,6 +57,7 @@ function beep() {
 
 export function startRest(seconds: number, label: string) {
   write({ endsAt: Date.now() + seconds * 1000, total: seconds, label });
+  scheduleRestPush(seconds, label); // aviso com a tela bloqueada (se ativado)
 }
 
 export function RestTimer() {
@@ -94,6 +99,7 @@ export function RestTimer() {
       if (!state) return;
       const endsAt = Math.max(Date.now() + 1000, state.endsAt + d * 1000);
       write({ ...state, endsAt, total: Math.max(state.total + d, 1) });
+      scheduleRestPush(Math.round((endsAt - Date.now()) / 1000), state.label);
     },
     [state],
   );
@@ -131,7 +137,7 @@ export function RestTimer() {
             </div>
           )}
           <button
-            onClick={() => write(null)}
+            onClick={() => (done ? write(null) : clearRest())}
             className={`press h-[58px] rounded-[18px] px-4 font-display text-[15px] font-bold ${done ? "bg-white text-royal" : "grad-royal text-white shadow-glow"}`}
           >
             {done ? "Bora" : "Pular"}
