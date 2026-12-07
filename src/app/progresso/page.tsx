@@ -8,10 +8,11 @@ import { fmtDuration, fmtKg, fmtVolume } from "@/lib/format";
 import { allRecords, getActiveGoal, goalProgress, loadFinished, setsVolume, trainedDaysInMonth, weekStreak, weeklyBuckets } from "@/lib/stats";
 import { BarChart } from "@/components/charts";
 import { GoalCard, GoalSheet } from "@/components/goals";
+import { BodyTab } from "@/components/body";
 import { Band, Card, DateTile, Empty, MuscleBadge, SectionTitle } from "@/components/ui";
 import { IconCalendar, IconChevronDown, IconChevronLeft, IconChevronRight, IconFlame, IconTarget, IconTrophy } from "@/components/icons";
 
-type Tab = "resumo" | "exercicios" | "historico";
+type Tab = "resumo" | "exercicios" | "corpo" | "historico";
 
 export default function Progresso() {
   const [tab, setTab] = useState<Tab>("resumo");
@@ -34,18 +35,19 @@ export default function Progresso() {
           <BandStat label="Volume" value={fmtVolume(totalVolume)} />
           <BandStat label="Tempo" value={fmtDuration(totalTime)} />
         </div>
-        <div className="glass mt-4 grid grid-cols-3 gap-1 rounded-[18px] p-1">
+        <div className="glass mt-4 grid grid-cols-4 gap-1 rounded-[18px] p-1">
           {(
             [
               ["resumo", "Resumo"],
               ["exercicios", "Exercícios"],
+              ["corpo", "Corpo"],
               ["historico", "Histórico"],
             ] as [Tab, string][]
           ).map(([k, label]) => (
             <button
               key={k}
               onClick={() => setTab(k)}
-              className={`press h-10 rounded-[14px] font-display text-[14px] font-bold transition-colors ${tab === k ? "bg-white text-navy shadow-card" : "text-ice/70"}`}
+              className={`press h-10 rounded-[14px] font-display text-[13.5px] font-bold transition-colors ${tab === k ? "bg-white text-navy shadow-card" : "text-ice/70"}`}
             >
               {label}
             </button>
@@ -56,6 +58,7 @@ export default function Progresso() {
       <div className="px-4 pt-5">
         {tab === "resumo" && <Resumo f={f} target={settings.weeklyTarget} goal={goal} />}
         {tab === "exercicios" && <Exercicios f={f} exercises={exercises} />}
+        {tab === "corpo" && <BodyTab />}
         {tab === "historico" && <Historico f={f} exercises={exercises} />}
       </div>
     </div>

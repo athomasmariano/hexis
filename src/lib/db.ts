@@ -109,6 +109,9 @@ export type BodyMetric = Base & {
 export type ProgressPhoto = Base & {
   date: number;
   blob: Blob;
+  thumb?: Blob;
+  width?: number;
+  height?: number;
   note?: string;
 };
 
