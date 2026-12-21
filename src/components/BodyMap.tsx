@@ -8,15 +8,15 @@ import { MUSCLES } from "@/lib/seed";
    numa escala de azul (uma cor só, do claro ao escuro) pelas séries feitas. */
 
 const SCALE = [
-  { min: 0, color: "#d9e1ee", label: "0" },
-  { min: 1, color: "#bcd5ff", label: "1–4" },
-  { min: 5, color: "#86b6ff", label: "5–9" },
-  { min: 10, color: "#4d8dff", label: "10–14" },
-  { min: 15, color: "#2f6bff", label: "15–19" },
-  { min: 20, color: "#1838b8", label: "20+" },
+  { min: 0, color: "var(--color-skin-2)", label: "0" },
+  { min: 1, color: "var(--color-map-1)", label: "1–4" },
+  { min: 5, color: "var(--color-map-2)", label: "5–9" },
+  { min: 10, color: "var(--color-map-3)", label: "10–14" },
+  { min: 15, color: "var(--color-map-4)", label: "15–19" },
+  { min: 20, color: "var(--color-map-5)", label: "20+" },
 ];
 const colorFor = (n: number) => [...SCALE].reverse().find((s) => n >= s.min)!.color;
-const SKIN = "#eef2f9";
+const SKIN = "var(--color-skin)";
 
 const mirror = (d: string) =>
   d.replace(/(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g, (_, x, y) => `${(160 - Number(x)).toFixed(1).replace(/\.0$/, "")} ${y}`);
@@ -64,26 +64,29 @@ function Figure({ shapes, sets, selected, onSelect, title, front }: { shapes: Sh
   return (
     <figure className="flex flex-col items-center">
       <svg viewBox="0 0 160 356" className="h-[320px] w-auto" role="img" aria-label={`Corpo ${title}`}>
-        <ellipse cx="80" cy="25" rx="15" ry="18" fill={SKIN} />
+        <ellipse cx="80" cy="25" rx="15" ry="18" style={{ fill: SKIN }} />
         {SILHOUETTE.map((d, i) => (
-          <path key={i} d={d} fill={SKIN} />
+          <path key={i} d={d} style={{ fill: SKIN }} />
         ))}
         {shapes.flatMap((s, i) =>
           [s.d, ...(s.both ? [mirror(s.d)] : [])].map((d, k) => (
             <path
               key={`${i}-${k}`}
               d={d}
-              fill={colorFor(sets[s.group] ?? 0)}
-              stroke={selected === s.group ? "#071534" : "#fff"}
               strokeWidth={selected === s.group ? 2.2 : 1.6}
               strokeLinejoin="round"
               onClick={() => onSelect(s.group)}
-              style={{ cursor: "pointer", transition: "fill .3s" }}
+              style={{
+                fill: colorFor(sets[s.group] ?? 0),
+                stroke: selected === s.group ? "var(--color-ink)" : "var(--color-card)",
+                cursor: "pointer",
+                transition: "fill .3s",
+              }}
             />
           )),
         )}
         {front && (
-          <g stroke="#fff" strokeWidth={1.4} strokeLinecap="round" pointerEvents="none" opacity={0.9}>
+          <g style={{ stroke: "var(--color-card)" }} strokeWidth={1.4} strokeLinecap="round" pointerEvents="none" opacity={0.9}>
             <path d="M80 102 L80 162 M71 117 L89 117 M71 132 L89 132 M72 147 L88 147" />
           </g>
         )}
@@ -138,7 +141,7 @@ export function BodyMap({ sets }: { sets: Record<string, number> }) {
               <span className={`w-[86px] shrink-0 text-[13.5px] ${selected === m ? "font-bold" : "font-medium text-ink-2"}`}>{m}</span>
               <span className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-soft">
                 <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(n / max) * 100}%`, background: colorFor(n) }} />
-                <span className="absolute inset-y-0 border-l border-dashed border-ink/25" style={{ left: `${(10 / max) * 100}%` }} />
+                <span className="absolute inset-y-0 border-l border-dashed border-muted/60" style={{ left: `${(10 / max) * 100}%` }} />
               </span>
               <span className="tabular w-7 text-right font-display text-[13.5px] font-extrabold">{n}</span>
             </button>

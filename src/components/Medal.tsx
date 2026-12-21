@@ -30,7 +30,7 @@ export function Medal({ a, size = 68, dark }: { a: Achievement; size?: number; d
       </span>
     );
   return (
-    <Ring value={a.current / a.goal} size={size} stroke={4} track={dark ? "rgba(255,255,255,0.1)" : "#e3e8f2"} id={`m-${a.id}`}>
+    <Ring value={a.current / a.goal} size={size} stroke={4} track={dark ? "rgba(255,255,255,0.1)" : "var(--color-line)"} id={`m-${a.id}`}>
       <span className={`grid place-items-center rounded-full ${dark ? "bg-white/[0.06] text-ice/40" : "bg-soft text-muted/70"}`} style={{ width: size - 14, height: size - 14 }}>
         {a.current > 0 ? <Icon size={Math.round(size * 0.34)} strokeWidth={1.9} /> : <IconLock size={Math.round(size * 0.3)} />}
       </span>

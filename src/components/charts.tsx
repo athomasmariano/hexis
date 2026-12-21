@@ -6,11 +6,11 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 
    grade discreta, rótulo só no ponto que importa e toque pra ver o valor. */
 
 const ROYAL = "#2f6bff";
-const ROYAL_SOFT = "#b9cdff";
-const NAVY = "#0d2353";
-const GRID = "#e3e8f2";
-const AXIS_TEXT = "#8390a9";
-const INK = "#0a1630";
+const ROYAL_SOFT = "var(--color-bar-soft)";
+const NAVY = "var(--color-ink)";
+const GRID = "var(--color-line)";
+const AXIS_TEXT = "var(--color-muted)";
+const INK = "var(--color-ink)";
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -40,7 +40,7 @@ function Tooltip({ x, y, width, title, value, caption }: { x: number; y: number;
   const left = Math.min(Math.max(x - W / 2, 0), width - W);
   return (
     <div
-      className="animate-fade pointer-events-none absolute z-10 rounded-[14px] bg-navy px-3 py-2 text-white shadow-float"
+      className="animate-fade pointer-events-none absolute z-10 rounded-[14px] bg-navy px-3 py-2 text-white shadow-float ring-1 ring-white/10"
       style={{ left, top: Math.max(0, y - 66), width: W }}
     >
       <p className="truncate text-[11px] font-semibold text-ice/70">{title}</p>
@@ -84,8 +84,8 @@ export function BarChart({ data, format, height = 190, emptyText = "Sem dados ai
         <svg width={width} height={height} role="img" aria-label="Gráfico de barras">
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={padL} x2={width - padR} y1={y(t)} y2={y(t)} stroke={GRID} strokeWidth={1} />
-              <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize={10.5} fill={AXIS_TEXT} fontWeight={600}>
+              <line x1={padL} x2={width - padR} y1={y(t)} y2={y(t)} style={{ stroke: GRID }} strokeWidth={1} />
+              <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize={10.5} style={{ fill: AXIS_TEXT }} fontWeight={600}>
                 {compact(t)}
               </text>
             </g>
@@ -102,15 +102,14 @@ export function BarChart({ data, format, height = 190, emptyText = "Sem dados ai
                 {h > 0 && (
                   <path
                     d={`M${x0},${padT + innerH} V${y0 + r} Q${x0},${y0} ${x0 + r},${y0} H${x0 + bw - r} Q${x0 + bw},${y0} ${x0 + bw},${y0 + r} V${padT + innerH} Z`}
-                    fill={fill}
-                    style={{ transition: "fill .2s" }}
+                    style={{ fill, transition: "fill .2s" }}
                   />
                 )}
-                <text x={cx} y={height - 6} textAnchor="middle" fontSize={10.5} fontWeight={i === last ? 800 : 600} fill={i === last ? INK : AXIS_TEXT}>
+                <text x={cx} y={height - 6} textAnchor="middle" fontSize={10.5} fontWeight={i === last ? 800 : 600} style={{ fill: i === last ? INK : AXIS_TEXT }}>
                   {d.label}
                 </text>
                 {i === last && sel === null && d.value > 0 && (
-                  <text x={cx} y={y0 - 7} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={INK} className="tabular">
+                  <text x={cx} y={y0 - 7} textAnchor="middle" fontSize={11.5} fontWeight={800} style={{ fill: INK }} className="tabular">
                     {format(d.value)}
                   </text>
                 )}
@@ -193,37 +192,35 @@ export function LineChart({ points, format, height = 210 }: { points: LinePoint[
           </defs>
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={padL} x2={width - padR} y1={y(t)} y2={y(t)} stroke={GRID} strokeWidth={1} />
-              <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize={10.5} fill={AXIS_TEXT} fontWeight={600}>
+              <line x1={padL} x2={width - padR} y1={y(t)} y2={y(t)} style={{ stroke: GRID }} strokeWidth={1} />
+              <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize={10.5} style={{ fill: AXIS_TEXT }} fontWeight={600}>
                 {compact(t)}
               </text>
             </g>
           ))}
           {area && <path d={area} fill="url(#lc-area)" />}
           {points.length > 1 && <path d={line} fill="none" stroke={ROYAL} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
-          {sel !== null && <line x1={x(sel)} x2={x(sel)} y1={padT - 4} y2={padT + innerH} stroke={NAVY} strokeOpacity={0.25} strokeWidth={1} />}
+          {sel !== null && <line x1={x(sel)} x2={x(sel)} y1={padT - 4} y2={padT + innerH} style={{ stroke: NAVY }} strokeOpacity={0.25} strokeWidth={1} />}
           {points.map((p, i) => (
             <circle
               key={p.key}
               cx={x(i)}
               cy={y(p.y)}
               r={i === last || i === sel ? 5.5 : 4}
-              fill={i === sel ? NAVY : ROYAL}
-              stroke="#fff"
+              style={{ fill: i === sel ? NAVY : ROYAL, stroke: "var(--color-card)", transition: "r .15s" }}
               strokeWidth={2}
-              style={{ transition: "r .15s" }}
             />
           ))}
           {sel === null && (
-            <text x={Math.min(x(last), width - padR - 2)} y={y(points[last].y) - 12} textAnchor={points.length === 1 ? "middle" : "end"} fontSize={12} fontWeight={800} fill={INK}>
+            <text x={Math.min(x(last), width - padR - 2)} y={y(points[last].y) - 12} textAnchor={points.length === 1 ? "middle" : "end"} fontSize={12} fontWeight={800} style={{ fill: INK }}>
               {format(points[last].y)}
             </text>
           )}
-          <text x={x(0)} y={height - 6} textAnchor={points.length === 1 ? "middle" : "start"} fontSize={10.5} fontWeight={600} fill={AXIS_TEXT}>
+          <text x={x(0)} y={height - 6} textAnchor={points.length === 1 ? "middle" : "start"} fontSize={10.5} fontWeight={600} style={{ fill: AXIS_TEXT }}>
             {points[0].axis}
           </text>
           {points.length > 1 && (
-            <text x={x(last)} y={height - 6} textAnchor="end" fontSize={10.5} fontWeight={800} fill={INK}>
+            <text x={x(last)} y={height - 6} textAnchor="end" fontSize={10.5} fontWeight={800} style={{ fill: INK }}>
               {points[last].axis}
             </text>
           )}

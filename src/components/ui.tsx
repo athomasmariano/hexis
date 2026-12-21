@@ -103,7 +103,7 @@ export function Button({
     white: "bg-white text-navy shadow-float",
     glass: "glass text-white",
     ghost: "bg-transparent text-royal",
-    danger: "bg-[#fdeced] text-danger",
+    danger: "bg-danger-soft text-danger",
   }[variant];
   const sizes = size === "lg" ? "h-[54px] rounded-[18px] px-5 text-[16px]" : "h-11 rounded-[14px] px-4 text-[15px]";
   return (
@@ -158,7 +158,7 @@ export function Sheet({
             <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em]">{title}</h2>
             {subtitle && <p className="mt-0.5 text-[14px] text-muted">{subtitle}</p>}
           </div>
-          <button onClick={onClose} className="press grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-ink-2 shadow-card" aria-label="Fechar">
+          <button onClick={onClose} className="press grid h-9 w-9 shrink-0 place-items-center rounded-full bg-raised text-ink-2 shadow-card" aria-label="Fechar">
             <IconX size={17} />
           </button>
         </div>
@@ -185,7 +185,7 @@ export function Stepper({
   max?: number;
   format?: (n: number) => string;
 }) {
-  const btn = "press grid h-8 w-8 place-items-center rounded-full bg-white text-[18px] font-bold text-royal shadow-[0_1px_3px_rgba(10,22,48,0.12)] disabled:opacity-35";
+  const btn = "press grid h-8 w-8 place-items-center rounded-full bg-raised text-[18px] font-bold text-royal shadow-[0_1px_3px_rgba(10,22,48,0.12)] disabled:opacity-35";
   return (
     <div className="flex items-center gap-0.5 rounded-full bg-soft p-1">
       <button className={btn} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))} aria-label="Diminuir">
@@ -204,7 +204,7 @@ export function Chip({ active, onClick, children, color }: { active: boolean; on
     <button
       onClick={onClick}
       className={`press flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-[7px] text-[14px] font-semibold transition-colors ${
-        active ? "grad-royal text-white shadow-glow" : "bg-white text-ink-2 shadow-card"
+        active ? "grad-royal text-white shadow-glow" : "bg-raised text-ink-2 shadow-card"
       }`}
     >
       {color && <span className="h-2 w-2 rounded-full" style={{ background: active ? "#fff" : color }} />}
@@ -218,7 +218,7 @@ export function MuscleTag({ muscle, small }: { muscle: string; small?: boolean }
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full font-semibold ${small ? "px-2 py-[3px] text-[11.5px]" : "px-2.5 py-1 text-[12.5px]"}`}
-      style={{ background: `${c}14`, color: c }}
+      style={{ background: `${c}1f`, color: `color-mix(in oklab, ${c} 72%, var(--color-ink))` }}
     >
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />
       {muscle}
@@ -231,7 +231,7 @@ export function MuscleBadge({ muscle, size = 40, dark }: { muscle?: string; size
   const c = muscleColor(muscle);
   const style = dark
     ? { background: `linear-gradient(140deg, ${c}, ${c}80)`, color: "#fff" }
-    : { background: `linear-gradient(140deg, ${c}24, ${c}0e)`, color: c };
+    : { background: `linear-gradient(140deg, ${c}2e, ${c}12)`, color: `color-mix(in oklab, ${c} 75%, var(--color-ink))` };
   return (
     <span className="grid shrink-0 place-items-center rounded-[14px]" style={{ width: size, height: size, ...style }} aria-hidden>
       <IconDumbbell size={Math.round(size * 0.5)} strokeWidth={2.1} />
@@ -277,7 +277,7 @@ function EmptyArt() {
       <rect x="82" y="26" width="12" height="36" rx="5" fill="url(#ea-g)" />
       <rect x="8" y="33" width="9" height="22" rx="4" fill="#cfe2ff" />
       <rect x="95" y="33" width="9" height="22" rx="4" fill="#cfe2ff" />
-      <rect x="30" y="40" width="52" height="8" rx="4" fill="#0d2353" />
+      <rect x="30" y="40" width="52" height="8" rx="4" style={{ fill: "var(--color-ink)" }} />
       <circle cx="56" cy="14" r="3" fill="#5aa9ff" />
       <circle cx="74" cy="8" r="2" fill="#cfe2ff" />
       <circle cx="38" cy="10" r="2" fill="#cfe2ff" />
@@ -313,7 +313,7 @@ export function Ring({
             <stop offset="1" stopColor="#2f6bff" />
           </linearGradient>
         </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" style={{ stroke: track }} strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -335,8 +335,8 @@ export function Ring({
 /* ---------- Data em bloco (dia + mês) ---------- */
 export function DateTile({ date }: { date: Date }) {
   return (
-    <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[15px] bg-gradient-to-br from-tint to-ice/60">
-      <span className="font-display text-[17px] leading-none font-extrabold text-navy-2">{date.getDate()}</span>
+    <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[15px] bg-tint">
+      <span className="font-display text-[17px] leading-none font-extrabold text-ink">{date.getDate()}</span>
       <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-royal">
         {date.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}
       </span>

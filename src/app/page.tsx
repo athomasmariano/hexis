@@ -208,7 +208,7 @@ export default function Hoje() {
                 <ol className="mt-4 space-y-0.5 rounded-[18px] bg-soft/70 p-2">
                   {suggested.items.slice(0, 5).map((it, i) => (
                     <li key={it.id} className="flex items-center gap-3 rounded-[12px] px-2 py-2">
-                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white font-display text-[12px] font-bold text-royal shadow-card">{i + 1}</span>
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-raised font-display text-[12px] font-bold text-royal shadow-card">{i + 1}</span>
                       <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{exercises?.get(it.exerciseId)?.name ?? "—"}</span>
                       <span className="tabular shrink-0 font-display text-[13.5px] font-bold text-ink-2">
                         {it.sets}×{it.repMin === it.repMax ? it.repMin : `${it.repMin}–${it.repMax}`}
@@ -230,7 +230,7 @@ export default function Hoje() {
                   {routines
                     .filter((r) => r.id !== suggested.id)
                     .map((r) => (
-                      <button key={r.id} onClick={() => start(r.id)} className="press shrink-0 rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-ink-2 shadow-card">
+                      <button key={r.id} onClick={() => start(r.id)} className="press shrink-0 rounded-full bg-raised px-4 py-2 text-[14px] font-semibold text-ink-2 shadow-card">
                         {r.name}
                       </button>
                     ))}

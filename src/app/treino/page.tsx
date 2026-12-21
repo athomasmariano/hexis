@@ -201,7 +201,7 @@ export default function Treino() {
 
           <Sheet open={confirmFinish} onClose={() => setConfirmFinish(false)} title="Finalizar treino?" subtitle={`${totals.done} séries · ${fmtVolume(totals.volume)} levantados`}>
             <div className="px-5 pb-3 text-ink">
-              <div className="rounded-[18px] bg-white p-4 shadow-card">
+              <div className="rounded-[18px] bg-raised p-4 shadow-card">
                 <p className="text-[15px] leading-snug text-ink-2">
                   {totals.total - totals.done > 0
                     ? `${totals.total - totals.done} ${totals.total - totals.done === 1 ? "série não marcada vai" : "séries não marcadas vão"} ficar de fora do registro.`
@@ -505,7 +505,7 @@ function ExerciseBlock({
                 await toggleSuperset(sessionId, item.id);
                 setMenu(false);
               }}
-              className="press flex w-full items-center gap-3 rounded-[18px] bg-white p-4 text-left shadow-card"
+              className="press flex w-full items-center gap-3 rounded-[18px] bg-raised p-4 text-left shadow-card"
             >
               <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-[11px] ${item.superset ? "grad-royal text-white" : "bg-tint text-royal"}`}>
                 <IconLinkSmall />
@@ -555,7 +555,7 @@ function ExerciseBlock({
                       await updateSet(editSet.id, { kind: k });
                       setEditSet({ ...editSet, kind: k });
                     }}
-                    className={`press rounded-[18px] p-3.5 text-left transition-colors ${on ? "bg-navy text-white shadow-float" : "bg-white shadow-card"}`}
+                    className={`press rounded-[18px] p-3.5 text-left transition-colors ${on ? "bg-navy text-white shadow-float" : "bg-raised shadow-card"}`}
                   >
                     <span className="flex items-center gap-2">
                       <span className="grid h-6 w-6 place-items-center rounded-full font-display text-[12px] font-extrabold text-white" style={{ background: KIND[k].color }}>
@@ -585,7 +585,7 @@ function ExerciseBlock({
                 await removeSet(editSet.id);
                 setEditSet(null);
               }}
-              className="press mt-4 flex h-11 w-full items-center justify-center gap-1.5 rounded-[14px] bg-[#fdeced] text-[15px] font-semibold text-danger"
+              className="press mt-4 flex h-11 w-full items-center justify-center gap-1.5 rounded-[14px] bg-danger-soft text-[15px] font-semibold text-danger"
             >
               <IconTrash size={16} /> Remover esta série
             </button>

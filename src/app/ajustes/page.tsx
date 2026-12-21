@@ -8,6 +8,7 @@ import { fmtRest } from "@/lib/format";
 import { Band, Card, IconTile, Stepper } from "@/components/ui";
 import { IconClock, IconDownload, IconDumbbell, IconFlame, IconShare, IconSpark, IconUpload } from "@/components/icons";
 import { disablePush, enablePush, getPushState, sendTestPush, type PushState } from "@/lib/push";
+import { getThemePref, setThemePref, type ThemePref } from "@/lib/theme";
 
 export default function Ajustes() {
   const settings = useLiveQuery(() => getSettings(), []);
@@ -63,6 +64,10 @@ export default function Ajustes() {
             </ol>
           </div>
         )}
+
+        <Group title="Aparência">
+          <ThemePicker />
+        </Group>
 
         <Group title="Treino">
           <Row icon={<IconFlame size={18} />} gradient="linear-gradient(140deg,#1d4fd8,#5aa9ff)" label="Meta semanal" hint="Treinos por semana">
@@ -134,7 +139,7 @@ export default function Ajustes() {
 
         <div className="pt-2 pb-2 text-center">
           <p className="font-display text-[15px] font-extrabold tracking-[-0.01em] text-ink-2">
-            Hexis <span className="font-semibold text-muted">0.5</span>
+            Hexis <span className="font-semibold text-muted">0.6</span>
           </p>
           <p className="mt-0.5 text-[13px] text-muted">
             <span className="italic">ἕξις</span>: aquilo que você se torna pela repetição
@@ -263,5 +268,65 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
     >
       <span className={`absolute top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.2)] transition-all ${on ? "left-[22px]" : "left-[2px]"}`} />
     </button>
+  );
+}
+
+const THEMES: { k: ThemePref; label: string; hint: string }[] = [
+  { k: "auto", label: "Automático", hint: "Segue o iPhone" },
+  { k: "light", label: "Claro", hint: "Sempre claro" },
+  { k: "dark", label: "Escuro", hint: "Sempre escuro" },
+];
+
+function ThemePicker() {
+  const [pref, setPref] = useState<ThemePref>("auto");
+  useEffect(() => setPref(getThemePref()), []);
+  return (
+    <div className="grid grid-cols-3 gap-2 p-2">
+      {THEMES.map((t) => {
+        const on = pref === t.k;
+        return (
+          <button
+            key={t.k}
+            onClick={() => {
+              setThemePref(t.k);
+              setPref(t.k);
+            }}
+            className={`press flex flex-col items-center gap-2 rounded-[18px] px-2 pt-3 pb-2.5 transition-colors ${on ? "bg-tint ring-2 ring-royal" : "bg-soft"}`}
+          >
+            <ThemeSwatch kind={t.k} />
+            <span className={`text-[13.5px] font-bold ${on ? "text-royal" : "text-ink-2"}`}>{t.label}</span>
+            <span className="-mt-1.5 text-[11px] text-muted">{t.hint}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Miniatura da tela em cada tema */
+function ThemeSwatch({ kind }: { kind: ThemePref }) {
+  const light = (
+    <span className="flex h-full flex-1 flex-col gap-1 bg-[#f1f4fa] p-1">
+      <span className="h-2.5 rounded-[4px] bg-[#0d2353]" />
+      <span className="h-3 rounded-[4px] bg-white" />
+      <span className="h-2 w-2/3 rounded-[3px] bg-[#2f6bff]" />
+    </span>
+  );
+  const dark = (
+    <span className="flex h-full flex-1 flex-col gap-1 bg-[#050d20] p-1">
+      <span className="h-2.5 rounded-[4px] bg-[#163a8f]" />
+      <span className="h-3 rounded-[4px] bg-[#13234a]" />
+      <span className="h-2 w-2/3 rounded-[3px] bg-[#4f8cff]" />
+    </span>
+  );
+  return (
+    <span className="flex h-[52px] w-[44px] overflow-hidden rounded-[10px] shadow-card ring-1 ring-line">
+      {kind === "light" ? light : kind === "dark" ? dark : (
+        <>
+          <span className="flex w-1/2 overflow-hidden">{light}</span>
+          <span className="flex w-1/2 overflow-hidden">{dark}</span>
+        </>
+      )}
+    </span>
   );
 }

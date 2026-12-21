@@ -27,3 +27,28 @@ export const ROUTINE_TILES = [
   "linear-gradient(140deg,#0369a1,#5aa9ff)",
 ];
 export const routineTile = (i: number) => ROUTINE_TILES[i % ROUTINE_TILES.length];
+
+// ---------- Aparência (claro / escuro / automático) ----------
+export type ThemePref = "auto" | "light" | "dark";
+const THEME_KEY = "hexis.theme";
+
+/** Roda antes da página pintar (no <head>), pra não piscar branco no modo escuro */
+export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+
+export function getThemePref(): ThemePref {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    return t === "light" || t === "dark" ? t : "auto";
+  } catch {
+    return "auto";
+  }
+}
+
+export function setThemePref(t: ThemePref) {
+  try {
+    if (t === "auto") localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, t);
+  } catch {}
+  if (t === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+}

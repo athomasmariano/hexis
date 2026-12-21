@@ -140,7 +140,7 @@ export function ExercisePicker({
 
 export function SearchField({ value, onChange, placeholder, dark }: { value: string; onChange: (v: string) => void; placeholder: string; dark?: boolean }) {
   return (
-    <label className={`flex h-12 items-center gap-2.5 rounded-[16px] px-4 ${dark ? "glass text-ice/70" : "bg-white text-muted shadow-card"}`}>
+    <label className={`flex h-12 items-center gap-2.5 rounded-[16px] px-4 ${dark ? "glass text-ice/70" : "bg-raised text-muted shadow-card"}`}>
       <IconSearch size={19} />
       <input
         value={value}

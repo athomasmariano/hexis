@@ -318,7 +318,7 @@ function Historico({ f, exercises }: { f: Awaited<ReturnType<typeof loadFinished
               <div className="animate-fade space-y-3 border-t border-line bg-soft/40 px-4 py-4">
                 <button
                   onClick={() => setShare(s.id)}
-                  className="press flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-white font-display text-[14px] font-bold text-royal shadow-card"
+                  className="press flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-raised font-display text-[14px] font-bold text-royal shadow-card"
                 >
                   <IconImage size={17} /> Gerar imagem pra compartilhar
                 </button>
@@ -333,7 +333,7 @@ function Historico({ f, exercises }: { f: Awaited<ReturnType<typeof loadFinished
                         <p className="text-[15px] font-semibold">{ex?.name}</p>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                           {its.map((x) => (
-                            <span key={x.id} className="tabular rounded-full bg-white px-2.5 py-1 font-display text-[12.5px] font-bold text-ink-2 shadow-card">
+                            <span key={x.id} className="tabular rounded-full bg-raised px-2.5 py-1 font-display text-[12.5px] font-bold text-ink-2 shadow-card">
                               {fmtKg(x.weight ?? 0)} kg × {x.reps ?? 0}
                             </span>
                           ))}
@@ -396,7 +396,7 @@ function AchievementsPreview() {
             <p className="text-[12.5px] text-muted">
               Próxima: <span className="font-bold text-ink">{nextOne.title}</span> · {nextOne.progressLabel}
             </p>
-            <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white">
+            <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-raised">
               <span className="block h-full rounded-full bg-royal" style={{ width: `${Math.min(100, (nextOne.current / nextOne.goal) * 100)}%` }} />
             </span>
           </div>

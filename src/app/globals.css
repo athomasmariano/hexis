@@ -22,6 +22,19 @@
   --color-ice: #cfe2ff;
   --color-tint: #e8efff;
   --color-danger: #e5484d;
+  --color-danger-soft: #fdeced;
+  /* superfície elevada (botões, chips e pílulas sobre o fundo/cartão) */
+  --color-raised: #ffffff;
+  /* corpo do mapa muscular e músculo sem séries */
+  --color-skin: #eef2f9;
+  --color-skin-2: #d9e1ee;
+  --color-bar-soft: #b9cdff;
+  /* escala do mapa muscular (mais séries = mais intenso) */
+  --color-map-1: #bcd5ff;
+  --color-map-2: #86b6ff;
+  --color-map-3: #4d8dff;
+  --color-map-4: #2f6bff;
+  --color-map-5: #1838b8;
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans Variable", "Segoe UI", Roboto, sans-serif;
   --font-display: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
@@ -29,6 +42,61 @@
   --shadow-card: 0 1px 2px rgba(10, 22, 48, 0.04), 0 8px 24px -12px rgba(10, 22, 48, 0.12);
   --shadow-float: 0 18px 40px -16px rgba(7, 21, 52, 0.35);
   --shadow-glow: 0 12px 28px -10px rgba(47, 107, 255, 0.65);
+}
+
+/* ---------- Modo escuro ----------
+   Automático pelo iPhone, ou fixo pelo Ajustes (data-theme no <html>). */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --color-bg: #050d20;
+    --color-card: #0d1a37;
+    --color-ink: #eaf1ff;
+    --color-ink-2: #b9c7e4;
+    --color-muted: #7f8fb2;
+    --color-line: #1b2a4c;
+    --color-soft: #13234a;
+    --color-tint: #132c63;
+    --color-royal: #4f8cff;
+    --color-danger: #ff6b6f;
+    --color-danger-soft: #3a1622;
+    --color-raised: #1a2b56;
+    --color-skin: #15264c;
+    --color-skin-2: #243963;
+    --color-bar-soft: #2a4a94;
+    /* no escuro a escala inverte: mais séries = mais claro/brilhante */
+    --color-map-1: #1d3c80;
+    --color-map-2: #2756c4;
+    --color-map-3: #3d7bff;
+    --color-map-4: #74a6ff;
+    --color-map-5: #b3d0ff;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+html[data-theme="dark"] {
+  --color-bg: #050d20;
+  --color-card: #0d1a37;
+  --color-ink: #eaf1ff;
+  --color-ink-2: #b9c7e4;
+  --color-muted: #7f8fb2;
+  --color-line: #1b2a4c;
+  --color-soft: #13234a;
+  --color-tint: #132c63;
+  --color-royal: #4f8cff;
+  --color-danger: #ff6b6f;
+  --color-danger-soft: #3a1622;
+  --color-raised: #1a2b56;
+  --color-skin: #15264c;
+  --color-skin-2: #243963;
+  --color-bar-soft: #2a4a94;
+  /* no escuro a escala inverte: mais séries = mais claro/brilhante */
+  --color-map-1: #1d3c80;
+  --color-map-2: #2756c4;
+  --color-map-3: #3d7bff;
+  --color-map-4: #74a6ff;
+  --color-map-5: #b3d0ff;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
 }
 
 html,
