@@ -8,8 +8,8 @@ import { fmtKg, fmtVolume } from "@/lib/format";
 import { exerciseHistory, loadFinished } from "@/lib/stats";
 import { suggestNext } from "@/lib/progression";
 import { LineChart } from "@/components/charts";
-import { Band, Card, Chip, DateTile, Empty, SectionTitle } from "@/components/ui";
-import { IconSpark, IconTrophy } from "@/components/icons";
+import { Band, Card, DateTile, Empty, Segmented, SectionTitle, Stat } from "@/components/ui";
+import { IconSpark, IconTrend, IconTrophy } from "@/components/icons";
 import { ExerciseAnimation } from "@/components/ExerciseMedia";
 import { NoteField } from "@/components/NoteField";
 
@@ -50,7 +50,7 @@ function Detalhe() {
     });
   }, [data, metric]);
 
-  if (!data) return <div className="band h-[260px]" />;
+  if (!data) return <div className="deep deep-edge h-[280px]" />;
   const { ex, history, settings } = data;
   if (!ex)
     return (
@@ -73,19 +73,26 @@ function Detalhe() {
 
   return (
     <div className="pb-36">
-      <Band back={back.href} backLabel={back.label} eyebrow={`${ex.muscle} · ${ex.equipment}`} title={ex.name} className="pb-6">
-        <div className="mt-5 grid grid-cols-3 gap-2">
-          <Stat label="Recorde" value={best ? `${fmtKg(best.topWeight)} kg` : "—"} sub={best ? `× ${best.topReps} reps` : ""} accent />
-          <Stat label="1RM est." value={bestE ? `${fmtKg(bestE)} kg` : "—"} sub="Epley" />
-          <Stat label="Evolução" value={history.length > 1 ? `${delta >= 0 ? "+" : ""}${fmtKg(delta)} kg` : "—"} sub={`${history.length} ${history.length === 1 ? "sessão" : "sessões"}`} />
+      <Band back={back.href} backLabel={back.label} eyebrow={`${ex.muscle} · ${ex.equipment}`} title={ex.name} size={ex.name.length > 22 ? "md" : "lg"}>
+        <div className="mt-6 grid grid-cols-3">
+          <Stat tone="deep" label={best ? `recorde · ${best.topReps} reps` : "recorde"} value={best ? fmtKg(best.topWeight) : "—"} unit={best ? "kg" : undefined} size={30} />
+          <Stat tone="deep" label="1RM estimado" value={bestE ? fmtKg(bestE) : "—"} unit={bestE ? "kg" : undefined} size={30} className="border-l border-white/10 pl-4" />
+          <Stat
+            tone="deep"
+            label={`em ${history.length} ${history.length === 1 ? "sessão" : "sessões"}`}
+            value={history.length > 1 ? `${delta >= 0 ? "+" : ""}${fmtKg(delta)}` : "—"}
+            unit={history.length > 1 ? "kg" : undefined}
+            size={30}
+            className="border-l border-white/10 pl-4"
+          />
         </div>
       </Band>
 
-      <div className="space-y-6 px-4 pt-5">
-        <Card className="animate-rise p-3">
+      <div className="space-y-8 px-4 pt-5">
+        <div>
           <ExerciseAnimation id={ex.id} name={ex.name} />
           <NoteField exerciseId={ex.id} initial={ex.note ?? ""} />
-        </Card>
+        </div>
 
         {!history.length ? (
           <Card>
@@ -94,60 +101,64 @@ function Detalhe() {
         ) : (
           <>
             {suggestion && (
-              <div className="animate-rise flex items-center gap-3.5 rounded-[22px] border border-royal/20 bg-tint/70 p-4">
-                <span className="grad-royal grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-white shadow-glow">
-                  <IconSpark size={22} />
+              <div className="flex items-center gap-4 rounded-[22px] bg-blue p-4 text-white shadow-blue">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] bg-white/[0.16]">
+                  {suggestion.kind === "up" ? <IconTrend size={22} strokeWidth={2.1} /> : <IconSpark size={22} />}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-royal">Próxima vez</p>
-                  <p className="font-display text-[17px] font-extrabold tracking-[-0.015em]">{suggestion.title}</p>
-                  <p className="text-[13px] leading-snug text-ink-2">{suggestion.detail}</p>
+                  <p className="text-[13px] font-medium text-white/75">Na próxima vez</p>
+                  <p className="t-num text-[24px] leading-tight">{suggestion.title}</p>
+                  <p className="text-[13px] leading-snug text-white/80">{suggestion.detail}</p>
                 </div>
               </div>
             )}
 
-            <section className="animate-rise" style={{ animationDelay: "60ms" }}>
-              <SectionTitle>Evolução</SectionTitle>
-              <Card className="p-4">
-                <div className="no-scrollbar -mx-1 mb-2 flex gap-2 overflow-x-auto px-1 pb-1">
-                  <Chip active={metric === "carga"} onClick={() => setMetric("carga")}>
-                    Carga máxima
-                  </Chip>
-                  <Chip active={metric === "1rm"} onClick={() => setMetric("1rm")}>
-                    1RM estimado
-                  </Chip>
-                  <Chip active={metric === "volume"} onClick={() => setMetric("volume")}>
-                    Volume
-                  </Chip>
+            <section>
+              <SectionTitle sub="Toque ou arraste no gráfico pra ver cada sessão">Evolução</SectionTitle>
+              <Card className="p-4 pt-3.5">
+                <Segmented
+                  value={metric}
+                  onChange={setMetric}
+                  options={[
+                    ["carga", "Carga máxima"],
+                    ["1rm", "1RM estimado"],
+                    ["volume", "Volume"],
+                  ]}
+                />
+                <div className="mt-3">
+                  <LineChart points={points} format={fmt} />
                 </div>
-                <LineChart points={points} format={fmt} />
-                <p className="mt-1 text-[12.5px] text-muted">Toque ou arraste no gráfico pra ver cada sessão.</p>
               </Card>
             </section>
 
-            <section className="animate-rise" style={{ animationDelay: "100ms" }}>
+            <section>
               <SectionTitle>Sessões</SectionTitle>
               <Card className="overflow-hidden">
                 {[...history].reverse().map((p, i) => {
                   const isBest = best?.sessionId === p.sessionId;
                   return (
                     <div key={p.sessionId} className={`flex gap-3.5 px-4 py-3.5 ${i ? "border-t border-line" : ""}`}>
-                      <DateTile date={new Date(p.date)} />
+                      <DateTile date={new Date(p.date)} active={isBest} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <p className="tabular font-display text-[15px] font-extrabold">
-                            {fmtKg(p.topWeight)} kg × {p.topReps}
+                          <p className="t-num text-[19px] leading-tight">
+                            {fmtKg(p.topWeight)}
+                            <span className="unit ml-0.5 text-[12px] text-muted">kg</span>
+                            <span className="text-faint"> × </span>
+                            {p.topReps}
                           </p>
                           {isBest && (
-                            <span className="flex items-center gap-1 rounded-full bg-tint px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-royal">
-                              <IconTrophy size={12} /> Recorde
+                            <span className="flex items-center gap-1 rounded-full bg-tint px-2 py-[3px] text-[12px] font-semibold text-blue-ink">
+                              <IconTrophy size={13} /> Recorde
                             </span>
                           )}
                         </div>
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        <div className="mt-2 flex flex-wrap gap-1.5">
                           {p.sets.map((s) => (
-                            <span key={s.id} className="tabular rounded-full bg-soft px-2.5 py-0.5 font-display text-[12px] font-bold text-ink-2">
-                              {fmtKg(s.weight ?? 0)}×{s.reps ?? 0}
+                            <span key={s.id} className="t-num rounded-[8px] bg-soft px-2 py-[3px] text-[14px] text-ink-2">
+                              {fmtKg(s.weight ?? 0)}
+                              <span className="text-faint">×</span>
+                              {s.reps ?? 0}
                             </span>
                           ))}
                         </div>
@@ -160,16 +171,6 @@ function Detalhe() {
           </>
         )}
       </div>
-    </div>
-  );
-}
-
-function Stat({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: boolean }) {
-  return (
-    <div className={`min-w-0 rounded-[18px] px-3 py-3 ${accent ? "grad-royal shadow-glow" : "glass"}`}>
-      <p className={`text-[10.5px] font-bold uppercase tracking-[0.12em] ${accent ? "text-white/80" : "text-ice/60"}`}>{label}</p>
-      <p className="tabular mt-0.5 truncate font-display text-[19px] leading-tight font-extrabold tracking-[-0.025em]">{value}</p>
-      {sub && <p className={`truncate text-[11.5px] ${accent ? "text-white/75" : "text-ice/55"}`}>{sub}</p>}
     </div>
   );
 }

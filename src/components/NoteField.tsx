@@ -10,9 +10,10 @@ export function NoteField({ exerciseId, initial, dark }: { exerciseId: string; i
   const [saved, setSaved] = useState(false);
   useEffect(() => setV(initial), [initial]);
   return (
-    <label className={`mt-3 block rounded-[16px] px-3.5 py-3 ${dark ? "bg-white/[0.06]" : "bg-soft"}`}>
-      <span className={`flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-[0.1em] ${dark ? "text-sky" : "text-royal"}`}>
-        <IconPin size={13} /> Anotação fixa {saved && <span className={`font-semibold normal-case tracking-normal ${dark ? "text-ice/60" : "text-muted"}`}>· salva</span>}
+    <label className={`mt-3 block rounded-[17px] px-4 py-3.5 ${dark ? "bg-white/[0.06]" : "bg-card shadow-card"}`}>
+      <span className={`flex items-center gap-1.5 text-[13.5px] font-semibold ${dark ? "text-ice/80" : "text-ink-2"}`}>
+        <IconPin size={15} className={dark ? "text-[#8aa8ff]" : "text-blue-ink"} /> Anotação fixa
+        {saved && <span className={`ml-auto text-[12.5px] font-medium ${dark ? "text-ice/60" : "text-good"}`}>Salva</span>}
       </span>
       <textarea
         value={v}
@@ -27,7 +28,7 @@ export function NoteField({ exerciseId, initial, dark }: { exerciseId: string; i
           setSaved(true);
         }}
         placeholder="Ex: banco no furo 4, pegada aberta, cuidado com o ombro…"
-        className={`mt-1 w-full resize-none bg-transparent text-[15px] leading-snug outline-none ${dark ? "text-white placeholder:text-ice/35" : "placeholder:text-muted/70"}`}
+        className={`mt-1.5 w-full resize-none bg-transparent text-[15.5px] leading-snug outline-none ${dark ? "text-white placeholder:text-ice/35" : "placeholder:text-faint"}`}
       />
     </label>
   );

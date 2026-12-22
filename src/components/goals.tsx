@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { db, uid, stamp, getSettings, type Goal } from "@/lib/db";
 import type { GoalProgress } from "@/lib/stats";
-import { Button, Card, Ring, Sheet, Stepper } from "./ui";
+import { Button, Card, Sheet, Stepper } from "./ui";
 import { IconCheck, IconTarget } from "./icons";
 
 const PRESETS = [14, 30, 60, 90];
@@ -42,32 +42,34 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
         <Card className="space-y-4 p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[15.5px] font-semibold">Treinos por semana</p>
-              <p className="text-[12.5px] text-muted">Quantas vezes você vai</p>
+              <p className="text-[16px] font-semibold">Treinos por semana</p>
+              <p className="text-[13px] text-muted">Quantas vezes você vai</p>
             </div>
             <Stepper value={perWeek} min={1} max={7} onChange={setPerWeek} format={(n) => `${n}x`} />
           </div>
           <div className="border-t border-line pt-4">
-            <p className="text-[15.5px] font-semibold">Duração</p>
-            <div className="mt-2.5 grid grid-cols-4 gap-2">
+            <p className="text-[16px] font-semibold">Duração</p>
+            <div className="mt-3 grid grid-cols-4 gap-1 rounded-[15px] bg-soft p-1">
               {PRESETS.map((d) => (
                 <button
                   key={d}
                   onClick={() => setDays(d)}
-                  className={`press h-12 rounded-[14px] font-display text-[15px] font-bold ${days === d ? "grad-royal text-white shadow-glow" : "bg-soft text-ink-2"}`}
+                  aria-pressed={days === d}
+                  className={`press flex h-12 flex-col items-center justify-center rounded-[11px] leading-none ${days === d ? "bg-raised text-ink shadow-card" : "text-muted"}`}
                 >
-                  {d} dias
+                  <span className="t-num text-[19px]">{d}</span>{" "}
+                  <span className="mt-0.5 text-[11px] font-semibold">dias</span>
                 </button>
               ))}
             </div>
           </div>
           <div className="border-t border-line pt-4">
-            <p className="text-[15.5px] font-semibold">Nome (opcional)</p>
+            <p className="text-[16px] font-semibold">Nome <span className="font-normal text-muted">(opcional)</span></p>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={`${days} dias, ${perWeek}x por semana`}
-              className="mt-2 h-12 w-full rounded-[14px] bg-soft px-3.5 font-medium outline-none focus:ring-2 focus:ring-royal/40"
+              className="mt-2.5 h-12 w-full rounded-[14px] bg-soft px-3.5 font-medium outline-none placeholder:text-faint focus:ring-2 focus:ring-blue/40"
             />
           </div>
         </Card>
@@ -83,61 +85,74 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
   );
 }
 
-/** Cartão da meta ativa: anel geral + uma pílula por semana */
+/** Cartão da meta ativa: cada semana vira um bloco de marcas (uma por treino da meta) */
 export function GoalCard({ goal, progress, onEnd, compact }: { goal: Goal; progress: GoalProgress; onEnd?: () => void; compact?: boolean }) {
   const cw = progress.currentWeek;
   const leftThisWeek = cw ? Math.max(0, cw.target - cw.done) : 0;
+  const met = progress.weeks.filter((w) => w.status === "met").length;
+  const pct = Math.round((progress.done / Math.max(1, progress.needed)) * 100);
   const message = progress.finished
     ? progress.weeks.every((w) => w.status === "met")
       ? "Meta cumprida. Toda semana batida."
-      : `Meta encerrada: ${progress.weeks.filter((w) => w.status === "met").length} de ${progress.weeks.length} semanas batidas.`
+      : `Meta encerrada: ${met} de ${progress.weeks.length} semanas batidas.`
     : leftThisWeek === 0
       ? "Semana garantida. Segue o ritmo."
       : `Faltam ${leftThisWeek} ${leftThisWeek === 1 ? "treino" : "treinos"} nesta semana.`;
 
   return (
-    <div className="grad-hero relative overflow-hidden rounded-[26px] p-5 text-white shadow-float">
-      <div className="pointer-events-none absolute -right-10 -bottom-16 h-48 w-48 rounded-full bg-sky/20 blur-2xl" />
-      <div className="relative flex items-center gap-4">
-        <Ring value={progress.needed ? progress.done / progress.needed : 0} size={compact ? 62 : 74} stroke={7} id={`goal-${goal.id}`}>
-          <div className="text-center leading-none">
-            <p className="tabular font-display text-[17px] font-extrabold">{Math.round((progress.done / Math.max(1, progress.needed)) * 100)}%</p>
-          </div>
-        </Ring>
+    <div className="card p-5">
+      <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-ice/75">
-            Meta · dia {progress.day} de {progress.days}
+          <p className="flex items-center gap-1.5 text-[13.5px] font-medium text-muted">
+            <IconTarget size={15} strokeWidth={2} className="text-blue-ink" /> Meta · dia {progress.day} de {progress.days}
           </p>
-          <p className="mt-0.5 truncate font-display text-[19px] font-extrabold tracking-[-0.015em]">{goal.title}</p>
-          <p className="mt-0.5 text-[13.5px] leading-snug text-ice/75">{message}</p>
+          <p className="t-head mt-1.5 text-[19px] leading-tight">{goal.title}</p>
         </div>
+        <p className="t-num shrink-0 text-[34px] leading-none">
+          {pct}
+          <span className="unit ml-0.5 text-[15px] text-muted">%</span>
+        </p>
       </div>
 
-      <div className="relative mt-4 flex gap-1.5">
-        {progress.weeks.map((w) => (
-          <div key={w.index} className="min-w-0 flex-1">
-            <div
-              className={`grid h-8 place-items-center rounded-[10px] font-display text-[11.5px] font-extrabold ${
-                w.status === "met"
-                  ? "bg-white text-royal"
-                  : w.status === "missed"
-                    ? "bg-white/[0.08] text-ice/40 line-through"
-                    : w.status === "current"
-                      ? "border-[1.5px] border-sky bg-sky/15 text-white"
-                      : "bg-white/[0.07] text-ice/35"
-              }`}
-            >
-              {w.status === "met" ? <IconCheck size={15} strokeWidth={3} /> : w.status === "current" ? `${w.done}/${w.target}` : `S${w.index + 1}`}
+      <div className="mt-5 flex gap-2">
+        {progress.weeks.map((w) => {
+          const cur = w.status === "current";
+          return (
+            <div key={w.index} className="min-w-0 flex-1">
+              <div
+                className={`flex h-9 items-end gap-[3px] rounded-[10px] p-[5px] ${cur ? "bg-tint ring-[1.5px] ring-inset ring-blue" : "bg-soft"}`}
+                title={`Semana ${w.index + 1}: ${w.done} de ${w.target}`}
+              >
+                {Array.from({ length: w.target }, (_, k) => {
+                  const on = k < w.done;
+                  return (
+                    <span
+                      key={k}
+                      className="block flex-1 rounded-full"
+                      style={{
+                        height: on ? "100%" : "34%",
+                        background: on ? (w.status === "missed" ? "var(--color-faint)" : "var(--color-blue)") : w.status === "future" ? "var(--color-soft-2)" : "var(--color-line-2)",
+                      }}
+                    />
+                  );
+                })}
+              </div>
+              <p className={`mt-1.5 text-center text-[11px] font-semibold ${cur ? "text-blue-ink" : w.status === "met" ? "text-ink-2" : "text-faint"}`}>
+                {w.status === "met" ? <IconCheck size={12} strokeWidth={3} className="inline -mt-0.5" /> : null} S{w.index + 1}
+              </p>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {!compact && onEnd && (
-        <button onClick={onEnd} className="press relative mt-4 text-[13.5px] font-semibold text-ice/70 underline-offset-2 active:underline">
-          {progress.finished ? "Arquivar meta" : "Encerrar meta"}
-        </button>
-      )}
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <p className="text-[14px] font-medium text-ink-2">{message}</p>
+        {!compact && onEnd && (
+          <button onClick={onEnd} className="press shrink-0 text-[14px] font-semibold text-muted active:text-ink">
+            {progress.finished ? "Arquivar meta" : "Encerrar meta"}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

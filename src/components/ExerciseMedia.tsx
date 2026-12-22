@@ -11,8 +11,12 @@ export function ExerciseThumb({ id, muscle, size = 44, dark }: { id?: string; mu
   const [failed, setFailed] = useState(false);
   if (!frames || failed) return <MuscleBadge muscle={muscle} size={size} dark={dark} />;
   return (
-    <span className={`relative block shrink-0 overflow-hidden rounded-[14px] ${dark ? "bg-white/10" : "bg-soft"}`} style={{ width: size, height: size }}>
+    <span
+      className={`relative block shrink-0 overflow-hidden ${dark ? "bg-white/10" : "bg-soft"}`}
+      style={{ width: size, height: size, borderRadius: Math.round(size * 0.29) }}
+    >
       <img src={frames[0]} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-cover" />
+      <span className={`pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ${dark ? "ring-white/10" : "ring-black/[0.06]"}`} />
     </span>
   );
 }
@@ -23,15 +27,15 @@ export function ExerciseAnimation({ id, name, dark, className = "" }: { id?: str
   return (
     <div className={className}>
       {frames ? (
-        <div className={`relative aspect-[4/3] overflow-hidden rounded-[20px] ${dark ? "bg-white/5" : "bg-soft"}`}>
+        <div className={`relative aspect-[4/3] overflow-hidden rounded-[22px] ${dark ? "bg-white/5" : "bg-soft"}`}>
           <img src={frames[0]} alt={`${name}: posição inicial`} className="absolute inset-0 h-full w-full object-cover" />
           <img src={frames[1]} alt={`${name}: posição final`} className="hx-frame absolute inset-0 h-full w-full object-cover" />
-          <span className="absolute top-2.5 left-2.5 rounded-full bg-navy/70 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-white backdrop-blur">
-            Execução
+          <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-[#070c1c]/70 py-1 pr-2.5 pl-2 text-[12px] font-semibold text-white backdrop-blur">
+            <span className="animate-breathe h-1.5 w-1.5 rounded-full bg-white" /> Execução
           </span>
         </div>
       ) : (
-        <div className={`grid aspect-[4/3] place-items-center rounded-[20px] px-6 text-center text-[14px] font-medium ${dark ? "bg-white/5 text-ice/60" : "bg-soft text-muted"}`}>
+        <div className={`grid aspect-[4/3] place-items-center rounded-[22px] px-8 text-center text-[14.5px] font-medium leading-snug ${dark ? "bg-white/5 text-ice/60" : "bg-soft text-muted"}`}>
           Exercício criado por você, sem imagem. Use o vídeo abaixo como referência.
         </div>
       )}
@@ -39,11 +43,11 @@ export function ExerciseAnimation({ id, name, dark, className = "" }: { id?: str
         href={youtubeSearch(name)}
         target="_blank"
         rel="noopener noreferrer"
-        className={`press mt-2.5 flex h-11 items-center justify-center gap-2 rounded-[14px] font-display text-[14.5px] font-bold ${
-          dark ? "bg-white/[0.08] text-white" : "bg-tint text-royal"
+        className={`press mt-2.5 flex h-12 items-center justify-center gap-2.5 rounded-[15px] text-[15px] font-semibold ${
+          dark ? "bg-white/[0.08] text-white" : "bg-card text-ink shadow-card"
         }`}
       >
-        <span className="grid h-6 w-6 place-items-center rounded-full bg-[#ff3d3d] text-white">
+        <span className="grid h-[22px] w-[30px] place-items-center rounded-[7px] bg-[#ff2d2d] text-white">
           <IconPlay size={11} />
         </span>
         Ver vídeos no YouTube

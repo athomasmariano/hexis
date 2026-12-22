@@ -7,7 +7,7 @@ import { db, alive, type MuscleGroup } from "@/lib/db";
 import { MUSCLES } from "@/lib/seed";
 import { muscleColor } from "@/lib/theme";
 import { CreateExercise, SearchField, norm } from "@/components/ExercisePicker";
-import { Band, BandAction, Chip, MuscleBadge } from "@/components/ui";
+import { Band, BandAction, Chip } from "@/components/ui";
 import { ExerciseThumb } from "@/components/ExerciseMedia";
 import { IconPlus, IconTrash } from "@/components/icons";
 
@@ -35,11 +35,11 @@ export default function Exercicios() {
       <Band
         back="/fichas/"
         backLabel="Fichas"
-        eyebrow={`${live.length} na biblioteca`}
+        eyebrow={`${live.length} exercícios na biblioteca`}
         title="Exercícios"
         right={
           <BandAction onClick={() => setCreating(true)} label="Criar exercício">
-            <IconPlus size={22} strokeWidth={2.3} />
+            <IconPlus size={21} strokeWidth={2.3} />
           </BandAction>
         }
       >
@@ -64,24 +64,24 @@ export default function Exercicios() {
 
         {groups.map(({ m, list }) => (
           <section key={m} className="mb-5">
-            <div className="mb-2 flex items-center gap-2 px-1">
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: muscleColor(m) }} />
-              <p className="font-display text-[15px] font-extrabold tracking-[-0.01em]">{m}</p>
-              <span className="text-[13px] font-semibold text-muted">{list.length}</span>
+            <div className="mb-2.5 flex items-baseline gap-2 px-1">
+              <span className="h-2 w-2 translate-y-[-1px] self-center rounded-full" style={{ background: muscleColor(m) }} />
+              <p className="t-head text-[17px]">{m}</p>
+              <span className="t-num text-[15px] text-faint">{list.length}</span>
             </div>
-            <ul className="overflow-hidden rounded-[22px] bg-card shadow-card">
+            <ul className="card overflow-hidden">
               {list.map((e, i) => (
-                <li key={e.id} className={`flex items-center gap-3 px-4 py-3 ${i ? "border-t border-line" : ""}`}>
-                  <ExerciseThumb id={e.id} muscle={e.muscle} size={44} />
+                <li key={e.id} className={`flex items-center gap-3.5 px-4 py-2.5 ${i ? "border-t border-line" : ""}`}>
+                  <ExerciseThumb id={e.id} muscle={e.muscle} size={46} />
                   <Link href={`/exercicios/detalhe/?id=${e.id}&from=exercicios`} className="min-w-0 flex-1 active:opacity-70">
-                    <p className="truncate text-[15.5px] font-semibold">{e.name}</p>
+                    <p className="truncate text-[16px] font-semibold">{e.name}</p>
                     <p className="text-[13px] text-muted">
                       {e.equipment}
                       {e.custom ? " · criado por você" : ""}
                     </p>
                   </Link>
                   {e.custom && (
-                    <button onClick={() => remove(e.id)} className="press grid h-8 w-8 place-items-center rounded-full bg-soft text-muted" aria-label="Excluir">
+                    <button onClick={() => remove(e.id)} className="press grid h-9 w-9 place-items-center rounded-full text-muted active:bg-soft" aria-label="Excluir">
                       <IconTrash size={16} />
                     </button>
                   )}

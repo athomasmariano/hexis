@@ -31,22 +31,28 @@ export function ShareCard({ sessionId, onClose }: { sessionId: string; onClose: 
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
 
   return createPortal(
-    <div className="surface-navy pt-safe pb-safe animate-fade fixed inset-0 z-[90] flex flex-col text-white">
+    <div className="surface-focus pt-safe pb-safe animate-fade fixed inset-0 z-[90] flex flex-col text-white">
       <div className="flex items-center justify-between px-5 pt-1">
-        <p className="font-display text-[19px] font-extrabold tracking-[-0.015em]">Compartilhar treino</p>
-        <button onClick={onClose} className="press glass grid h-10 w-10 place-items-center rounded-full" aria-label="Fechar">
-          <IconX size={19} />
+        <p className="t-head text-[19px]">Compartilhar treino</p>
+        <button onClick={onClose} className="press grid h-10 w-10 place-items-center rounded-full bg-white/[0.09] ring-1 ring-inset ring-white/[0.08]" aria-label="Fechar">
+          <IconX size={19} strokeWidth={2.2} />
         </button>
       </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center px-8 py-4">
+      <div className="flex min-h-0 flex-1 items-center justify-center px-9 py-5">
         {url ? (
-          <img src={url} alt="Imagem do treino" className="animate-pop max-h-full max-w-full rounded-[22px] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]" />
+          <img
+            src={url}
+            alt="Imagem do treino"
+            className="animate-pop max-h-full max-w-full rounded-[24px] shadow-[0_40px_90px_-24px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
+          />
         ) : (
-          <p className="text-[15px] text-ice/60">Gerando a imagem…</p>
+          <div className="flex aspect-[9/16] h-full max-h-[560px] items-center justify-center rounded-[24px] bg-white/[0.04] ring-1 ring-inset ring-white/[0.07]">
+            <p className="animate-breathe text-[15px] text-ice/60">Gerando a imagem…</p>
+          </div>
         )}
       </div>
       <div className="px-5 pb-2">
-        {msg && <p className="mb-2 text-center text-[13.5px] text-ice/70">{msg}</p>}
+        {msg && <p className="mb-2 text-center text-[14px] font-medium text-ice/80">{msg}</p>}
         <Button
           variant="white"
           className="w-full"
@@ -59,7 +65,7 @@ export function ShareCard({ sessionId, onClose }: { sessionId: string; onClose: 
         >
           <IconShare size={19} /> Compartilhar ou salvar
         </Button>
-        <p className="mt-2 text-center text-[12.5px] text-ice/50">No iPhone: escolha Instagram, WhatsApp ou &quot;Salvar imagem&quot;.</p>
+        <p className="mt-2.5 text-center text-[13px] text-ice/55">No iPhone: escolha Instagram, WhatsApp ou &quot;Salvar imagem&quot;.</p>
       </div>
     </div>,
     document.body,

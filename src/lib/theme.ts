@@ -2,30 +2,23 @@ import type { MuscleGroup } from "./db";
 
 /** Cada grupo muscular ganha um tom da família azul, pra dar ritmo visual sem sair da paleta. */
 export const MUSCLE_COLOR: Record<MuscleGroup, string> = {
-  Peito: "#2f6bff",
-  Costas: "#1438a6",
-  Ombros: "#0ea5e9",
-  Bíceps: "#5b5ef0",
-  Tríceps: "#7c5cf5",
-  Antebraço: "#5c6f93",
-  Quadríceps: "#06a3c4",
-  Posterior: "#0e7fa8",
-  Glúteos: "#3b82f6",
-  Panturrilha: "#22b8d6",
-  Abdômen: "#139e94",
+  Peito: "#2457f5",
+  Costas: "#1a3aa8",
+  Ombros: "#3b8cf0",
+  Bíceps: "#5a63f0",
+  Tríceps: "#7a62f2",
+  Antebraço: "#5d6c8f",
+  Quadríceps: "#1d9bc0",
+  Posterior: "#18789e",
+  Glúteos: "#4677f7",
+  Panturrilha: "#2bb0cf",
+  Abdômen: "#17958d",
 };
 
-export const muscleColor = (m?: string) => MUSCLE_COLOR[m as MuscleGroup] ?? "#2f6bff";
+export const muscleColor = (m?: string) => MUSCLE_COLOR[m as MuscleGroup] ?? "#2457f5";
 
-/** Gradientes das "placas" das fichas (A, B, C…) */
-export const ROUTINE_TILES = [
-  "linear-gradient(140deg,#1d4fd8,#5aa9ff)",
-  "linear-gradient(140deg,#0b2152,#2f6bff)",
-  "linear-gradient(140deg,#4f46e5,#7aa2ff)",
-  "linear-gradient(140deg,#0e7fa8,#38c7e8)",
-  "linear-gradient(140deg,#1438a6,#5b5ef0)",
-  "linear-gradient(140deg,#0369a1,#5aa9ff)",
-];
+/** Cor sólida da "placa" de cada ficha (A, B, C…) */
+export const ROUTINE_TILES = ["#2457f5", "#1b3db5", "#5a63f0", "#1d9bc0", "#3b8cf0", "#14308f"];
 export const routineTile = (i: number) => ROUTINE_TILES[i % ROUTINE_TILES.length];
 
 // ---------- Aparência (claro / escuro / automático) ----------

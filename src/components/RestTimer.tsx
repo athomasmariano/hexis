@@ -2,8 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fmtClock } from "@/lib/format";
-import { Ring } from "./ui";
-import { IconCheck, IconClock } from "./icons";
 import { cancelRestPush, scheduleRestPush } from "@/lib/push";
 
 type RestState = { endsAt: number; total: number; label: string } | null;
@@ -106,42 +104,63 @@ export function RestTimer() {
 
   if (!state) return null;
   const progress = Math.min(1, Math.max(0, 1 - left / state.total));
+  // régua de marcas: cada marca é um pedaço do descanso; as que já passaram apagam
+  const n = Math.min(56, Math.max(18, Math.round(state.total / 3)));
+  const gone = Math.floor(progress * n + 1e-6);
 
   return (
-    <div className="pb-safe animate-rise fixed inset-x-0 bottom-0 z-40 px-3">
+    <div className="pb-safe animate-slide-up fixed inset-x-0 bottom-0 z-40 px-3" role="timer" aria-live="off">
       <div
-        className={`mx-auto max-w-[500px] overflow-hidden rounded-[28px] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)] transition-colors duration-300 ${
-          done ? "grad-royal text-white" : "bg-white text-ink"
+        className={`mx-auto max-w-[500px] overflow-hidden rounded-[28px] shadow-[0_24px_60px_-14px_rgba(0,0,0,0.75)] transition-colors duration-300 ${
+          done ? "bg-white text-[#070c1c]" : "bg-[#2f5ff5] text-white"
         }`}
       >
-        <div className="flex items-center gap-3.5 p-3.5 pr-3">
-          <Ring value={done ? 1 : progress} size={62} stroke={6} track={done ? "rgba(255,255,255,0.25)" : "#e3e8f2"} id="rest-ring">
-            <span className={done ? "text-white" : "text-royal"}>{done ? <IconCheck size={24} strokeWidth={2.8} /> : <IconClock size={24} strokeWidth={2.2} />}</span>
-          </Ring>
-          <div className="min-w-0 flex-1">
-            <p className={`truncate text-[11.5px] font-bold uppercase tracking-[0.12em] ${done ? "text-white/80" : "text-muted"}`}>
-              {done ? "Descanso acabou" : state.label || "Descanso"}
+        <div className="px-4 pt-3.5 pb-4">
+          <div className="flex items-center justify-between gap-3">
+            <p className={`truncate text-[13.5px] font-medium ${done ? "text-[#3b4459]" : "text-white/75"}`}>
+              {done ? "Descanso acabou" : state.label ? `Descanso · ${state.label}` : "Descanso"}
             </p>
-            <p className="tabular font-display text-[34px] leading-none font-extrabold tracking-[-0.03em]">
-              {done ? "Próxima!" : fmtClock(Math.ceil(Math.max(0, left)))}
+            {!done && (
+              <div className="flex shrink-0 gap-1.5">
+                <button onClick={() => adjust(-15)} className="press t-num h-9 rounded-full bg-white/[0.16] px-3 text-[15px] active:bg-white/25" aria-label="Menos 15 segundos">
+                  −15s
+                </button>
+                <button onClick={() => adjust(15)} className="press t-num h-9 rounded-full bg-white/[0.16] px-3 text-[15px] active:bg-white/25" aria-label="Mais 15 segundos">
+                  +15s
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="mt-1 flex items-end justify-between gap-3">
+            <p className="t-num text-[60px] leading-[0.95] tracking-[-0.02em]">
+              {done ? (
+                <span className="t-display text-[34px]" style={{ fontStretch: "110%" }}>
+                  Próxima série
+                </span>
+              ) : (
+                fmtClock(Math.ceil(Math.max(0, left)))
+              )}
             </p>
+            <button
+              onClick={() => (done ? write(null) : clearRest())}
+              className={`press t-head mb-1 flex h-[52px] shrink-0 items-center gap-1.5 rounded-[16px] px-5 text-[16px] ${
+                done ? "bg-[#2f5ff5] text-white" : "bg-white text-[#1c3fc4]"
+              }`}
+            >
+              {done ? "Bora" : "Pular"}
+            </button>
           </div>
           {!done && (
-            <div className="flex flex-col gap-1">
-              <button onClick={() => adjust(15)} className="press h-[27px] rounded-full bg-soft px-2.5 font-display text-[12.5px] font-bold text-ink-2">
-                +15s
-              </button>
-              <button onClick={() => adjust(-15)} className="press h-[27px] rounded-full bg-soft px-2.5 font-display text-[12.5px] font-bold text-ink-2">
-                −15s
-              </button>
+            <div className="mt-3.5 flex h-[14px] items-end justify-between" aria-hidden>
+              {Array.from({ length: n }, (_, i) => (
+                <span
+                  key={i}
+                  className="block w-[2px] rounded-full transition-colors duration-500"
+                  style={{ height: i % 6 === 0 ? 14 : 8, background: i < gone ? "rgba(255,255,255,0.22)" : "#ffffff" }}
+                />
+              ))}
             </div>
           )}
-          <button
-            onClick={() => (done ? write(null) : clearRest())}
-            className={`press h-[58px] rounded-[18px] px-4 font-display text-[15px] font-bold ${done ? "bg-white text-royal" : "grad-royal text-white shadow-glow"}`}
-          >
-            {done ? "Bora" : "Pular"}
-          </button>
         </div>
       </div>
     </div>

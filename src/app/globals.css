@@ -1,101 +1,163 @@
 @import "tailwindcss";
 
 /*
- * Hexis — sistema visual
- * Base clara com tinta azul-marinho, um azul royal vibrante como cor de ação
- * e gradientes profundos (marinho → royal) nos momentos de destaque.
+ * Hexis 1.0 — sistema visual "Ferro & Tinta"
+ *
+ * Um caderno de treino preciso: tinta azul-cobalto profunda no topo das telas
+ * e no modo treino, papel frio no conteúdo e um azul Hexis sólido como única cor de ação.
+ * A assinatura é a "linha": marcas verticais de repetição (dias, séries, segundos),
+ * o hábito ficando visível, marca por marca.
+ *
+ * Tipografia: Archivo (variável, com eixo de largura).
+ *   .t-display  larga e pesada: títulos de tela
+ *   .t-head     um pouco larga: títulos de cartão e seção
+ *   .t-num      condensada e tabular: todo número que importa (kg, reps, tempo)
+ *   texto corrido: fonte do sistema (SF Pro no iPhone)
  */
 @theme {
-  --color-bg: #f1f4fa;
+  /* ---- papel (claro) ---- */
+  --color-bg: #f1f3f7;
   --color-card: #ffffff;
-  --color-ink: #0a1630;
-  --color-ink-2: #34425f;
-  --color-muted: #8390a9;
-  --color-line: #e3e8f2;
-  --color-soft: #edf1f8;
-
-  --color-navy: #071534;
-  --color-navy-2: #0d2353;
-  --color-royal: #2f6bff;
-  --color-royal-2: #1d4fd8;
-  --color-sky: #5aa9ff;
-  --color-ice: #cfe2ff;
-  --color-tint: #e8efff;
-  --color-danger: #e5484d;
-  --color-danger-soft: #fdeced;
-  /* superfície elevada (botões, chips e pílulas sobre o fundo/cartão) */
   --color-raised: #ffffff;
-  /* corpo do mapa muscular e músculo sem séries */
-  --color-skin: #eef2f9;
-  --color-skin-2: #d9e1ee;
-  --color-bar-soft: #b9cdff;
-  /* escala do mapa muscular (mais séries = mais intenso) */
-  --color-map-1: #bcd5ff;
-  --color-map-2: #86b6ff;
-  --color-map-3: #4d8dff;
-  --color-map-4: #2f6bff;
-  --color-map-5: #1838b8;
+  --color-sheet: #f6f7fa;
+  --color-soft: #e9ecf2;
+  --color-soft-2: #dfe3eb;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans Variable", "Segoe UI", Roboto, sans-serif;
-  --font-display: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  /* ---- tinta (texto) ---- */
+  --color-ink: #0b1020;
+  --color-ink-2: #384155;
+  --color-muted: #687187;
+  --color-faint: #a1a8b8;
+  --color-line: #e2e5ed;
+  --color-line-2: #d2d7e1;
 
-  --shadow-card: 0 1px 2px rgba(10, 22, 48, 0.04), 0 8px 24px -12px rgba(10, 22, 48, 0.12);
-  --shadow-float: 0 18px 40px -16px rgba(7, 21, 52, 0.35);
-  --shadow-glow: 0 12px 28px -10px rgba(47, 107, 255, 0.65);
+  /* ---- azul Hexis ---- */
+  --color-blue: #2457f5;
+  --color-blue-2: #1a45d6;
+  --color-blue-ink: #1b46d2;
+  --color-tint: #e8eeff;
+  --color-tint-2: #d4e0ff;
+  --color-ice: #a9c3ff;
+
+  /* ---- cobalto profundo: cabeçalhos, modo treino, barra de abas ---- */
+  --color-deep: #0b1636;
+  --color-deep-2: #13214a;
+  --color-deep-3: #1c2d5e;
+  --color-abyss: #070c1c;
+
+  /* ---- funcionais ---- */
+  --color-warm: #f2a43a;
+  --color-violet: #8f7dff;
+  --color-danger: #e2474c;
+  --color-danger-soft: #fdeced;
+  --color-good: #1aa874;
+
+  /* ---- gráficos e mapa ---- */
+  --color-bar-soft: #c3d3ff;
+  --color-skin: #e6e9f0;
+  --color-skin-2: #d7dce6;
+  --color-map-1: #c7d7ff;
+  --color-map-2: #92b2ff;
+  --color-map-3: #5a88ff;
+  --color-map-4: #2457f5;
+  --color-map-5: #1233a8;
+
+  /* ---- nomes antigos (compatibilidade) ---- */
+  --color-royal: var(--color-blue);
+  --color-royal-2: var(--color-blue-2);
+  --color-navy: var(--color-deep);
+  --color-navy-2: var(--color-deep-2);
+  --color-sky: #7fa6ff;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Archivo Variable", "Segoe UI", Roboto, sans-serif;
+  --font-display: "Archivo Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+
+  --radius-sheet: 30px;
+  --radius-hero: 28px;
+  --radius-card: 22px;
+  --radius-ctl: 15px;
+
+  --shadow-card: 0 1px 2px rgba(11, 16, 32, 0.04), 0 0 0 1px rgba(11, 16, 32, 0.045);
+  --shadow-lift: 0 1px 2px rgba(11, 16, 32, 0.05), 0 12px 28px -18px rgba(11, 22, 54, 0.35);
+  --shadow-float: 0 2px 6px rgba(7, 12, 28, 0.12), 0 22px 44px -18px rgba(7, 12, 28, 0.5);
+  --shadow-blue: 0 1px 1px rgba(16, 40, 140, 0.25), 0 10px 22px -12px rgba(36, 87, 245, 0.75);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* ---------- Modo escuro ----------
-   Automático pelo iPhone, ou fixo pelo Ajustes (data-theme no <html>). */
+   Automático pelo iPhone, ou fixo pelo Ajustes (data-theme no <html>).
+   Mesmo cobalto no topo; o papel vira um quase-preto azulado com camadas bem separadas. */
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
-    --color-bg: #050d20;
-    --color-card: #0d1a37;
-    --color-ink: #eaf1ff;
-    --color-ink-2: #b9c7e4;
-    --color-muted: #7f8fb2;
-    --color-line: #1b2a4c;
-    --color-soft: #13234a;
-    --color-tint: #132c63;
-    --color-royal: #4f8cff;
-    --color-danger: #ff6b6f;
-    --color-danger-soft: #3a1622;
-    --color-raised: #1a2b56;
-    --color-skin: #15264c;
-    --color-skin-2: #243963;
-    --color-bar-soft: #2a4a94;
-    /* no escuro a escala inverte: mais séries = mais claro/brilhante */
-    --color-map-1: #1d3c80;
-    --color-map-2: #2756c4;
-    --color-map-3: #3d7bff;
-    --color-map-4: #74a6ff;
-    --color-map-5: #b3d0ff;
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+    --color-bg: #070a12;
+    --color-card: #10141f;
+    --color-raised: #181d2b;
+    --color-sheet: #0e121c;
+    --color-soft: #1a1f2d;
+    --color-soft-2: #232a3b;
+    --color-ink: #edf1f9;
+    --color-ink-2: #b5bed1;
+    --color-muted: #7f899f;
+    --color-faint: #4f586c;
+    --color-line: #1d2331;
+    --color-line-2: #283042;
+    --color-blue: #4a78ff;
+    --color-blue-2: #3a66f0;
+    --color-blue-ink: #86a7ff;
+    --color-tint: #121d3a;
+    --color-tint-2: #1a2a55;
+    --color-deep: #0d1838;
+    --color-danger: #ff6a6e;
+    --color-danger-soft: #2a1219;
+    --color-bar-soft: #263a73;
+    --color-skin: #1a2030;
+    --color-skin-2: #252c3e;
+    --color-map-1: #1e3270;
+    --color-map-2: #2a4fbf;
+    --color-map-3: #3f72ff;
+    --color-map-4: #7d9fff;
+    --color-map-5: #c2d3ff;
+    --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.045);
+    --shadow-lift: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 14px 30px -18px rgba(0, 0, 0, 0.8);
+    --shadow-blue: 0 10px 24px -12px rgba(74, 120, 255, 0.55);
     color-scheme: dark;
   }
 }
 html[data-theme="dark"] {
-  --color-bg: #050d20;
-  --color-card: #0d1a37;
-  --color-ink: #eaf1ff;
-  --color-ink-2: #b9c7e4;
-  --color-muted: #7f8fb2;
-  --color-line: #1b2a4c;
-  --color-soft: #13234a;
-  --color-tint: #132c63;
-  --color-royal: #4f8cff;
-  --color-danger: #ff6b6f;
-  --color-danger-soft: #3a1622;
-  --color-raised: #1a2b56;
-  --color-skin: #15264c;
-  --color-skin-2: #243963;
-  --color-bar-soft: #2a4a94;
-  /* no escuro a escala inverte: mais séries = mais claro/brilhante */
-  --color-map-1: #1d3c80;
-  --color-map-2: #2756c4;
-  --color-map-3: #3d7bff;
-  --color-map-4: #74a6ff;
-  --color-map-5: #b3d0ff;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+  --color-bg: #070a12;
+  --color-card: #10141f;
+  --color-raised: #181d2b;
+  --color-sheet: #0e121c;
+  --color-soft: #1a1f2d;
+  --color-soft-2: #232a3b;
+  --color-ink: #edf1f9;
+  --color-ink-2: #b5bed1;
+  --color-muted: #7f899f;
+  --color-faint: #4f586c;
+  --color-line: #1d2331;
+  --color-line-2: #283042;
+  --color-blue: #4a78ff;
+  --color-blue-2: #3a66f0;
+  --color-blue-ink: #86a7ff;
+  --color-tint: #121d3a;
+  --color-tint-2: #1a2a55;
+  --color-deep: #0d1838;
+  --color-danger: #ff6a6e;
+  --color-danger-soft: #2a1219;
+  --color-bar-soft: #263a73;
+  --color-skin: #1a2030;
+  --color-skin-2: #252c3e;
+  --color-map-1: #1e3270;
+  --color-map-2: #2a4fbf;
+  --color-map-3: #3f72ff;
+  --color-map-4: #7d9fff;
+  --color-map-5: #c2d3ff;
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.045);
+  --shadow-lift: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 14px 30px -18px rgba(0, 0, 0, 0.8);
+  --shadow-blue: 0 10px 24px -12px rgba(74, 120, 255, 0.55);
   color-scheme: dark;
 }
 
@@ -106,6 +168,8 @@ body {
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overscroll-behavior-y: none;
 }
 
@@ -119,11 +183,13 @@ body {
   textarea {
     font-size: 16px; /* evita zoom automático no iOS (utilitários podem aumentar) */
   }
-}
-
-/* a Plus Jakarta com tracking negativo deixa o espaço entre palavras curto demais */
-.font-display {
-  word-spacing: 0.06em;
+  ::selection {
+    background: color-mix(in oklab, var(--color-blue) 28%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
 }
 
 input[type="number"]::-webkit-inner-spin-button,
@@ -132,8 +198,53 @@ input[type="number"]::-webkit-outer-spin-button {
   margin: 0;
 }
 
+/* ---------- Tipografia ---------- */
+.t-display {
+  font-family: var(--font-display);
+  font-stretch: 116%;
+  font-weight: 780;
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+  word-spacing: 0.02em;
+}
+.t-head {
+  font-family: var(--font-display);
+  font-stretch: 106%;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+.t-num {
+  font-family: var(--font-display);
+  font-stretch: 84%;
+  font-weight: 660;
+  letter-spacing: -0.012em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.t-num-wide {
+  font-family: var(--font-display);
+  font-stretch: 100%;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.t-label {
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.25;
+  color: var(--color-muted);
+}
+/* compat: telas antigas usam font-display */
+.font-display {
+  font-stretch: 104%;
+}
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+.unit {
+  font-family: var(--font-sans);
+  font-stretch: 100%;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .pt-safe {
@@ -152,75 +263,75 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* ---------- Superfícies ---------- */
 
-/* faixa azul-marinho do topo das telas */
+/* topo das telas: cobalto profundo, com uma luz fria subindo da base
+   (o topo fica liso pra emendar sem costura com a faixa da barra de status) */
+.deep {
+  position: relative;
+  color: #fff;
+  background:
+    radial-gradient(95% 70% at 50% 108%, rgba(76, 120, 255, 0.3) 0%, rgba(76, 120, 255, 0) 72%),
+    var(--color-deep);
+}
+.deep-edge {
+  border-bottom-left-radius: var(--radius-hero);
+  border-bottom-right-radius: var(--radius-hero);
+}
+/* compat */
 .band {
   position: relative;
-  overflow: hidden;
-  color: white;
-  background:
-    radial-gradient(120% 90% at 100% 0%, rgba(90, 169, 255, 0.45) 0%, rgba(90, 169, 255, 0) 55%),
-    radial-gradient(80% 70% at 0% 100%, rgba(47, 107, 255, 0.35) 0%, rgba(47, 107, 255, 0) 60%),
-    linear-gradient(160deg, #071534 0%, #0d2353 55%, #163a8f 100%);
-  border-bottom-left-radius: 32px;
-  border-bottom-right-radius: 32px;
-}
-/* textura sutil de linhas, lembrando a grade de uma anilha/placa */
-.band::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: linear-gradient(180deg, black 0%, transparent 85%);
-  pointer-events: none;
-}
-.band > * {
-  position: relative;
+  color: #fff;
+  background: var(--color-deep);
 }
 
-.surface-navy {
+/* modo foco do treino: sempre escuro */
+.surface-focus {
   background:
-    radial-gradient(90% 50% at 100% 0%, rgba(90, 169, 255, 0.22) 0%, rgba(90, 169, 255, 0) 60%),
-    radial-gradient(70% 40% at 0% 30%, rgba(47, 107, 255, 0.18) 0%, rgba(47, 107, 255, 0) 60%),
-    linear-gradient(180deg, #071534 0%, #0a1c44 60%, #071534 100%);
+    radial-gradient(80% 32% at 50% 34%, rgba(60, 100, 255, 0.13) 0%, rgba(60, 100, 255, 0) 100%),
+    var(--color-abyss);
   background-attachment: fixed;
 }
-
-.grad-royal {
-  background: linear-gradient(135deg, #3d7bff 0%, #2f6bff 45%, #1d4fd8 100%);
-}
-.grad-hero {
-  background:
-    radial-gradient(90% 120% at 100% 0%, rgba(120, 190, 255, 0.55) 0%, rgba(120, 190, 255, 0) 55%),
-    linear-gradient(145deg, #0b2152 0%, #1a46b8 60%, #2f6bff 100%);
-}
-.grad-text {
-  background: linear-gradient(90deg, #ffffff 0%, #cfe2ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.surface-navy {
+  background: var(--color-abyss);
 }
 
-.glass {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.hairline-t {
+  box-shadow: inset 0 1px 0 var(--color-line);
 }
 
 .shadow-card {
   box-shadow: var(--shadow-card);
 }
+.shadow-lift {
+  box-shadow: var(--shadow-lift);
+}
 .shadow-float {
   box-shadow: var(--shadow-float);
 }
-.shadow-glow {
-  box-shadow: var(--shadow-glow);
+.shadow-glow,
+.shadow-blue {
+  box-shadow: var(--shadow-blue);
 }
 
-/* ---------- Movimento ---------- */
+/* compat com telas que ainda usam estes nomes */
+.grad-royal {
+  background: var(--color-blue);
+}
+.grad-hero {
+  background: var(--color-deep);
+}
+.glass {
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+/* ---------- Movimento ----------
+   Só responde a ações (abrir, marcar, concluir). Nada entra dançando sozinho. */
 @keyframes sheet-up {
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
@@ -230,34 +341,61 @@ input[type="number"]::-webkit-outer-spin-button {
   to { opacity: 1; }
 }
 @keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes pop {
-  0% { transform: scale(0.7); }
-  55% { transform: scale(1.12); }
+  0% { transform: scale(0.82); }
+  60% { transform: scale(1.06); }
   100% { transform: scale(1); }
 }
-@keyframes glow-pulse {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 0.9; transform: scale(1.06); }
+@keyframes stamp {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.86); }
+  70% { transform: scale(1.08); }
+  100% { transform: scale(1); }
 }
-.animate-sheet { animation: sheet-up 0.32s cubic-bezier(0.2, 0.85, 0.2, 1); }
+@keyframes tick-in {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes slide-up {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+.animate-sheet { animation: sheet-up 0.46s var(--ease-sheet); }
 .animate-fade { animation: fade-in 0.22s ease-out; }
-.animate-rise { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.animate-pop { animation: pop 0.34s cubic-bezier(0.3, 0.7, 0.3, 1.2); }
-.animate-glow { animation: glow-pulse 3.2s ease-in-out infinite; }
+.animate-rise { animation: rise 0.5s var(--ease-out) both; }
+.animate-pop { animation: pop 0.38s var(--ease-spring); }
+.animate-stamp { animation: stamp 0.42s var(--ease-spring); }
+.animate-slide-up { animation: slide-up 0.5s var(--ease-sheet) both; }
+.animate-breathe { animation: breathe 2.4s ease-in-out infinite; }
+.animate-glow { animation: breathe 3.2s ease-in-out infinite; }
+.tick-in { transform-origin: bottom; animation: tick-in 0.6s var(--ease-spring) both; }
 
 .press {
-  transition: transform 0.14s ease, opacity 0.14s ease, background-color 0.2s ease;
+  transition: transform 0.18s var(--ease-spring), opacity 0.15s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 .press:active {
   transform: scale(0.965);
-  opacity: 0.9;
+  transition-duration: 0.08s;
+}
+.press:disabled:active {
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise, .animate-pop, .animate-glow, .animate-sheet { animation: none; }
+  .animate-rise, .animate-pop, .animate-stamp, .animate-glow, .animate-sheet, .animate-slide-up, .animate-breathe, .tick-in {
+    animation: none;
+  }
+  .press, .press:active {
+    transition: none;
+    transform: none;
+  }
 }
 
 /* animação de 2 quadros dos exercícios (início ↔ fim) */
@@ -269,4 +407,9 @@ input[type="number"]::-webkit-outer-spin-button {
 .hx-frame { animation: hx-frames 2.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .hx-frame { animation: none; opacity: 0; }
+}
+
+/* faixa atrás da barra de status: no modo treino ela acompanha o fundo escuro */
+body:has(.surface-focus) .status-strip {
+  background: var(--color-abyss);
 }

@@ -38,20 +38,26 @@ export function BodyTab() {
   if (!metrics || !photos) return null;
   const weight = latestOf(metrics, "weight");
 
+  const wPts = metrics.filter((m) => m.weight != null).map((m) => m.weight as number);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-9">
       {/* Peso em destaque */}
-      <section className="animate-rise">
-        <div className="grad-hero relative overflow-hidden rounded-[26px] p-5 text-white shadow-float">
-          <div className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-sky/25 blur-2xl" />
-          <div className="relative flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-ice/75">Peso atual</p>
-              <p className="tabular mt-1 font-display text-[44px] leading-none font-extrabold tracking-[-0.035em]">
+      <section>
+        <div className="deep overflow-hidden rounded-[26px] p-5 shadow-lift">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-[14px] font-medium text-ice/80">Peso atual</p>
+            <Button variant="white" size="md" className="-mt-1 -mr-1 shrink-0 !h-10 !rounded-full !px-4 !text-[14.5px]" onClick={() => setSheet(true)}>
+              <IconPlus size={16} strokeWidth={2.6} /> Registrar
+            </Button>
+          </div>
+          <div className="mt-1 flex items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="t-num text-[60px] leading-[0.9] text-white">
                 {weight ? fmtNum(weight.value) : "—"}
-                <span className="ml-1 text-[18px] font-bold text-ice/70">kg</span>
+                <span className="unit ml-1.5 text-[20px] text-ice/70">kg</span>
               </p>
-              <p className="mt-2 text-[13.5px] text-ice/75">
+              <p className="mt-2.5 text-[14px] font-medium text-ice/75">
                 {weight
                   ? weight.delta != null
                     ? `${weight.delta > 0 ? "+" : ""}${fmtNum(weight.delta)} kg desde o primeiro registro`
@@ -59,41 +65,43 @@ export function BodyTab() {
                   : "Registre seu peso pra acompanhar"}
               </p>
             </div>
-            <Button variant="white" size="md" className="shrink-0 !rounded-full" onClick={() => setSheet(true)}>
-              <IconPlus size={17} strokeWidth={2.5} /> Registrar
-            </Button>
+            {wPts.length > 1 && <Spark values={wPts} />}
           </div>
         </div>
       </section>
 
       {/* Medidas */}
-      <section className="animate-rise" style={{ animationDelay: "50ms" }}>
+      <section>
         <SectionTitle>Medidas</SectionTitle>
-        <div className="grid grid-cols-3 gap-2">
-          {METRIC_FIELDS.filter((f) => f.key !== "weight").map((f) => {
+        <Card className="grid grid-cols-3 overflow-hidden">
+          {METRIC_FIELDS.filter((f) => f.key !== "weight").map((f, i) => {
             const l = latestOf(metrics, f.key);
             return (
-              <Card key={f.key} className="px-3 py-3">
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">{f.label}</p>
-                <p className="tabular mt-0.5 font-display text-[20px] leading-tight font-extrabold tracking-[-0.02em]">
+              <div key={f.key} className={`px-4 py-3.5 ${i % 3 ? "border-l border-line" : ""} ${i >= 3 ? "border-t border-line" : ""}`}>
+                <p className="text-[13px] font-medium text-muted">{f.label}</p>
+                <p className="t-num mt-1 text-[24px] leading-none">
                   {l ? fmtNum(l.value) : "—"}
-                  {l && <span className="ml-0.5 text-[12px] font-bold text-muted">{f.unit}</span>}
+                  {l && <span className="unit ml-0.5 text-[12px] text-muted">{f.unit}</span>}
                 </p>
-                <p className="tabular text-[11.5px] font-semibold text-muted">
+                <p className="t-num mt-1 text-[13.5px] text-faint">
                   {l?.delta != null ? `${l.delta > 0 ? "+" : ""}${fmtNum(l.delta)} ${f.unit}` : l ? shortDate(l.date) : "sem registro"}
                 </p>
-              </Card>
+              </div>
             );
           })}
-        </div>
+          <button onClick={() => setSheet(true)} className="press flex flex-col items-start justify-center border-t border-l border-line px-4 py-3.5 text-left text-blue-ink active:bg-soft">
+            <IconPlus size={20} strokeWidth={2.3} />
+            <span className="mt-1 text-[13.5px] font-semibold">Atualizar</span>
+          </button>
+        </Card>
       </section>
 
       {/* Gráfico */}
       {available.length > 0 && field && (
-        <section className="animate-rise" style={{ animationDelay: "90ms" }}>
+        <section>
           <SectionTitle>Evolução</SectionTitle>
           <Card className="p-4">
-            <div className="no-scrollbar -mx-1 mb-2 flex gap-2 overflow-x-auto px-1 pb-1">
+            <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
               {available.map((f) => (
                 <Chip key={f.key} active={f.key === activeKey} onClick={() => setChartKey(f.key)}>
                   {f.label}
@@ -114,7 +122,7 @@ export function BodyTab() {
 
       {/* Registros */}
       {metrics.length > 0 && (
-        <section className="animate-rise">
+        <section>
           <SectionTitle>Registros</SectionTitle>
           <Card className="overflow-hidden">
             {[...metrics].reverse().map((m, i) => (
@@ -129,17 +137,36 @@ export function BodyTab() {
   );
 }
 
+/** Mini linha do peso, dentro do cartão escuro */
+function Spark({ values }: { values: number[] }) {
+  const W = 112;
+  const H = 46;
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const span = hi - lo || 1;
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * (W - 8) + 4, H - 6 - ((v - lo) / span) * (H - 12)]);
+  const d = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const lastP = pts[pts.length - 1];
+  return (
+    <svg width={W} height={H} className="mb-1 shrink-0" aria-hidden>
+      <path d={d} fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={lastP[0]} cy={lastP[1]} r="4" fill="#fff" />
+      <circle cx={lastP[0]} cy={lastP[1]} r="8" fill="rgba(255,255,255,0.18)" />
+    </svg>
+  );
+}
+
 function MetricRow({ m, first }: { m: BodyMetric; first: boolean }) {
   const parts = METRIC_FIELDS.filter((f) => m[f.key] != null).map((f) => `${f.label} ${fmtNum(m[f.key] as number)}${f.unit === "%" ? "%" : ` ${f.unit}`}`);
   return (
     <div className={`flex items-center gap-3 px-4 py-3 ${first ? "" : "border-t border-line"}`}>
       <div className="min-w-0 flex-1">
-        <p className="text-[14px] font-bold">{new Date(m.date).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}</p>
-        <p className="text-[13px] leading-snug text-muted">{parts.join(" · ")}</p>
+        <p className="text-[15px] font-semibold">{new Date(m.date).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}</p>
+        <p className="mt-0.5 text-[13px] leading-snug text-muted">{parts.join(" · ")}</p>
       </div>
       <button
         onClick={() => confirm("Apagar este registro?") && deleteMetric(m.id)}
-        className="press grid h-8 w-8 shrink-0 place-items-center rounded-full bg-soft text-muted"
+        className="press grid h-9 w-9 shrink-0 place-items-center rounded-full text-faint active:bg-soft"
         aria-label="Apagar registro"
       >
         <IconTrash size={15} />
@@ -170,16 +197,16 @@ function MetricSheet({ open, onClose, last }: { open: boolean; onClose: () => vo
       <div className="px-5 pb-3">
         <Card className="overflow-hidden">
           {METRIC_FIELDS.map((f, i) => (
-            <label key={f.key} className={`flex items-center gap-3 px-4 py-2.5 ${i ? "border-t border-line" : ""}`}>
-              <span className="flex-1 text-[15.5px] font-semibold">{f.label}</span>
+            <label key={f.key} className={`flex items-center gap-3 px-4 py-2 ${i ? "border-t border-line" : ""}`}>
+              <span className="flex-1 text-[16px] font-semibold">{f.label}</span>
               <input
                 inputMode="decimal"
                 value={vals[f.key] ?? ""}
                 onChange={(e) => setVals((v) => ({ ...v, [f.key]: e.target.value }))}
                 placeholder={last?.[f.key] != null ? fmtNum(last[f.key] as number) : "—"}
-                className="tabular h-11 w-24 rounded-[12px] bg-soft px-3 text-right font-display text-[17px] font-bold outline-none placeholder:text-muted/60 focus:ring-2 focus:ring-royal/40"
+                className="t-num h-12 w-[104px] rounded-[13px] bg-soft px-3.5 text-right text-[21px] outline-none placeholder:text-faint focus:ring-2 focus:ring-blue/40"
               />
-              <span className="w-7 text-[13px] font-semibold text-muted">{f.unit}</span>
+              <span className="w-7 text-[13.5px] font-semibold text-muted">{f.unit}</span>
             </label>
           ))}
         </Card>
@@ -206,13 +233,13 @@ function useObjectUrl(blob?: Blob) {
 function Thumb({ photo, onClick, selected, index }: { photo: ProgressPhoto; onClick: () => void; selected?: boolean; index?: number }) {
   const url = useObjectUrl(photo.thumb ?? photo.blob);
   return (
-    <button onClick={onClick} className={`press relative aspect-[3/4] overflow-hidden rounded-[16px] bg-soft ${selected ? "ring-[3px] ring-royal ring-offset-2 ring-offset-bg" : ""}`}>
+    <button onClick={onClick} className={`press relative aspect-[3/4] overflow-hidden rounded-[18px] bg-soft ${selected ? "ring-[3px] ring-blue ring-offset-2 ring-offset-bg" : ""}`}>
       {url && <img src={url} alt="" className="h-full w-full object-cover" />}
-      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-2 pt-6 pb-1.5 text-left text-[11.5px] font-bold text-white">
+      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent px-2.5 pt-8 pb-2 text-left text-[12.5px] font-semibold text-white">
         {shortDate(photo.date)}
       </span>
       {selected && index != null && (
-        <span className="grad-royal absolute top-1.5 right-1.5 grid h-6 w-6 place-items-center rounded-full font-display text-[12px] font-extrabold text-white shadow-glow">{index + 1}</span>
+        <span className="t-num absolute top-2 right-2 grid h-7 w-7 place-items-center rounded-full bg-blue text-[15px] text-white">{index + 1}</span>
       )}
     </button>
   );
@@ -241,7 +268,7 @@ function PhotosSection({ photos }: { photos: ProgressPhoto[] }) {
   };
 
   return (
-    <section className="animate-rise">
+    <section>
       <SectionTitle
         action={
           photos.length >= 2 && (
@@ -250,7 +277,7 @@ function PhotosSection({ photos }: { photos: ProgressPhoto[] }) {
                 setCompareMode((v) => !v);
                 setPicked([]);
               }}
-              className={`text-[15px] font-semibold ${compareMode ? "text-danger" : "text-royal"}`}
+              className={`press text-[15px] font-semibold ${compareMode ? "text-danger" : "text-blue-ink"}`}
             >
               {compareMode ? "Cancelar" : "Comparar"}
             </button>
@@ -259,7 +286,7 @@ function PhotosSection({ photos }: { photos: ProgressPhoto[] }) {
       >
         Fotos
       </SectionTitle>
-      {compareMode && <p className="-mt-1 mb-3 px-1 text-[13.5px] font-medium text-royal">Escolha duas fotos pra ver lado a lado.</p>}
+      {compareMode && <p className="-mt-1 mb-3 px-1 text-[14px] font-medium text-blue-ink">Escolha duas fotos pra ver lado a lado.</p>}
 
       <input
         ref={input}
@@ -297,9 +324,9 @@ function PhotosSection({ photos }: { photos: ProgressPhoto[] }) {
           <button
             onClick={() => input.current?.click()}
             disabled={busy}
-            className="press flex aspect-[3/4] flex-col items-center justify-center gap-1.5 rounded-[16px] border-[1.5px] border-dashed border-royal/40 bg-tint/50 font-display text-[13px] font-bold text-royal"
+            className="press flex aspect-[3/4] flex-col items-center justify-center gap-2 rounded-[18px] border-[1.5px] border-dashed border-line-2 text-[13.5px] font-semibold text-ink-2 active:bg-card"
           >
-            <span className="grad-royal grid h-9 w-9 place-items-center rounded-full text-white shadow-glow">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-blue text-white shadow-blue">
               <IconPlus size={19} strokeWidth={2.5} />
             </span>
             {busy ? "Salvando…" : "Nova foto"}
@@ -325,9 +352,9 @@ function Overlay({ children, onClose }: { children: React.ReactNode; onClose: ()
     };
   }, []);
   return createPortal(
-    <div className="animate-fade pt-safe pb-safe fixed inset-0 z-[80] flex flex-col bg-navy text-white">
+    <div className="animate-fade pt-safe pb-safe surface-focus fixed inset-0 z-[80] flex flex-col text-white">
       <div className="flex justify-end px-4 pt-1">
-        <button onClick={onClose} className="press glass grid h-10 w-10 place-items-center rounded-full" aria-label="Fechar">
+        <button onClick={onClose} className="press grid h-10 w-10 place-items-center rounded-full bg-white/[0.09] ring-1 ring-inset ring-white/[0.08]" aria-label="Fechar">
           <IconX size={19} />
         </button>
       </div>
@@ -343,7 +370,7 @@ function PhotoViewer({ photo, onClose }: { photo: ProgressPhoto; onClose: () => 
     <Overlay onClose={onClose}>
       <div className="flex min-h-0 flex-1 items-center justify-center px-3 py-3">{url && <img src={url} alt="" className="max-h-full max-w-full rounded-[20px] object-contain" />}</div>
       <div className="flex items-center justify-between gap-3 px-5 pb-2">
-        <p className="font-display text-[17px] font-bold">{new Date(photo.date).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}</p>
+        <p className="t-head text-[17px]">{new Date(photo.date).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}</p>
         <button
           onClick={async () => {
             if (!confirm("Apagar esta foto? Não dá pra desfazer.")) return;
@@ -366,8 +393,8 @@ function CompareViewer({ a, b, onClose }: { a: ProgressPhoto; b: ProgressPhoto; 
   return (
     <Overlay onClose={onClose}>
       <div className="px-5 pt-2 text-center">
-        <p className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-sky">Antes e depois</p>
-        <p className="mt-1 font-display text-[24px] font-extrabold tracking-[-0.02em]">{days > 0 ? `${days} ${days === 1 ? "dia" : "dias"} de diferença` : "Mesmo dia"}</p>
+        <p className="text-[14px] font-medium text-ice/75">Antes e depois</p>
+        <p className="t-display mt-1 text-[26px]" style={{ fontStretch: "108%" }}>{days > 0 ? `${days} ${days === 1 ? "dia" : "dias"} de diferença` : "Mesmo dia"}</p>
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-2 gap-2 px-3 py-4">
         {[
@@ -378,8 +405,8 @@ function CompareViewer({ a, b, onClose }: { a: ProgressPhoto; b: ProgressPhoto; 
             <div className="relative min-h-0 flex-1 overflow-hidden rounded-[18px] bg-white/5">
               {u && <img src={u as string} alt="" className="absolute inset-0 h-full w-full object-cover" />}
             </div>
-            <p className="mt-2 text-center font-display text-[14px] font-bold">
-              {i === 0 ? "Antes" : "Depois"} · <span className="text-ice/70">{shortDate((p as ProgressPhoto).date)}</span>
+            <p className="mt-2.5 text-center text-[14px] font-semibold">
+              {i === 0 ? "Antes" : "Depois"} <span className="font-medium text-ice/60">{shortDate((p as ProgressPhoto).date)}</span>
             </p>
           </div>
         ))}

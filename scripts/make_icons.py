@@ -1,6 +1,7 @@
-# Ícones do Hexis: fundo em gradiente azul-marinho → royal, "H" branco feito de duas anilhas e uma barra azul-céu.
+# Ícones do Hexis 1.0: cobalto profundo com uma luz fria vindo de cima,
+# "H" feito de duas anilhas brancas e uma barra azul-gelo.
 from PIL import Image, ImageDraw, ImageFilter
-import sys, math
+import sys
 out = sys.argv[1]
 S = 1024
 
@@ -9,40 +10,36 @@ def lerp(a, b, t): return tuple(int(a[i] + (b[i]-a[i])*t) for i in range(3))
 def background():
     img = Image.new("RGB", (S, S))
     px = img.load()
-    c0, c1, c2 = (7, 21, 52), (13, 35, 83), (38, 92, 230)
+    top, bottom = (19, 36, 92), (8, 14, 36)
     for y in range(S):
+        col = lerp(top, bottom, (y / S) ** 0.9)
         for x in range(S):
-            t = (x*0.45 + y*0.75) / (S*1.2)
-            col = lerp(c0, c1, t/0.5) if t < 0.5 else lerp(c1, c2, (t-0.5)/0.5)
             px[x, y] = col
-    # brilho no canto superior direito
+    # luz de cobalto no topo, centralizada
     glow = Image.new("L", (S, S), 0)
     gd = ImageDraw.Draw(glow)
-    gd.ellipse([S*0.45, -S*0.35, S*1.35, S*0.55], fill=120)
-    glow = glow.filter(ImageFilter.GaussianBlur(140))
-    sky = Image.new("RGB", (S, S), (70, 140, 255))
-    img = Image.composite(sky, img, glow)
-    return img
+    gd.ellipse([S*0.05, -S*0.55, S*0.95, S*0.38], fill=150)
+    glow = glow.filter(ImageFilter.GaussianBlur(150))
+    cobalt = Image.new("RGB", (S, S), (70, 112, 255))
+    return Image.composite(cobalt, img, glow)
 
 BG = background()
 
 def icon(size, pad=0.0, name="icon.png"):
     img = BG.copy().convert("RGBA")
-    d = ImageDraw.Draw(img)
     k = 1 - pad
     def sc(v): return S/2 + (v - S/2) * k
-    def rect(x0, y0, x1, y1, r, fill): d.rounded_rectangle([sc(x0), sc(y0), sc(x1), sc(y1)], radius=r*k, fill=fill)
-    # sombra suave
+    # sombra das anilhas
     sh = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     sd = ImageDraw.Draw(sh)
-    for (x0, y0, x1, y1) in [(270, 262, 400, 790), (624, 262, 754, 790)]:
-        sd.rounded_rectangle([sc(x0), sc(y0+24), sc(x1), sc(y1+24)], radius=52*k, fill=(0, 8, 30, 120))
-    sh = sh.filter(ImageFilter.GaussianBlur(28))
+    for (x0, y0, x1, y1) in [(282, 262, 402, 762), (622, 262, 742, 762)]:
+        sd.rounded_rectangle([sc(x0), sc(y0 + 28), sc(x1), sc(y1 + 28)], radius=46*k, fill=(0, 4, 20, 140))
+    sh = sh.filter(ImageFilter.GaussianBlur(30))
     img = Image.alpha_composite(img, sh)
     d = ImageDraw.Draw(img)
-    rect(270, 250, 400, 774, 52, (255, 255, 255, 255))
-    rect(624, 250, 754, 774, 52, (255, 255, 255, 255))
-    rect(400, 470, 624, 554, 22, (120, 190, 255, 255))
+    d.rounded_rectangle([sc(282), sc(262), sc(402), sc(762)], radius=46*k, fill=(255, 255, 255, 255))
+    d.rounded_rectangle([sc(622), sc(262), sc(742), sc(762)], radius=46*k, fill=(255, 255, 255, 255))
+    d.rounded_rectangle([sc(402), sc(472), sc(622), sc(552)], radius=20*k, fill=(143, 176, 255, 255))
     img = img.convert("RGB").resize((size, size), Image.LANCZOS)
     img.save(f"{out}/{name}")
 

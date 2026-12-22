@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
 import { TabBar } from "@/components/TabBar";
 import { AppBoot } from "@/components/AppBoot";
@@ -23,7 +23,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#071534",
+  themeColor: "#0b1636",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -35,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="antialiased">
         <AppBoot />
         {/* faixa fixa atrás da barra de status: mantém o relógio/bateria legíveis ao rolar */}
-        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[env(safe-area-inset-top)] bg-navy" />
+        <div aria-hidden className="status-strip pointer-events-none fixed inset-x-0 top-0 z-[60] h-[env(safe-area-inset-top)] bg-deep" />
         <main className="mx-auto max-w-[520px]">{children}</main>
         <TabBar />
       </body>

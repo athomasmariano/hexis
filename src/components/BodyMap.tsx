@@ -4,8 +4,8 @@ import { useState } from "react";
 import type { MuscleGroup } from "@/lib/db";
 import { MUSCLES } from "@/lib/seed";
 
-/* Mapa muscular: corpo de frente e de costas, cada músculo pintado
-   numa escala de azul (uma cor só, do claro ao escuro) pelas séries feitas. */
+/* Mapa muscular: figura de frente e de costas (traço próprio, simétrico),
+   cada músculo pintado numa escala de um azul só pelas séries da semana. */
 
 const SCALE = [
   { min: 0, color: "var(--color-skin-2)", label: "0" },
@@ -16,82 +16,70 @@ const SCALE = [
   { min: 20, color: "var(--color-map-5)", label: "20+" },
 ];
 const colorFor = (n: number) => [...SCALE].reverse().find((s) => n >= s.min)!.color;
-const SKIN = "var(--color-skin)";
 
-const mirror = (d: string) =>
-  d.replace(/(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g, (_, x, y) => `${(160 - Number(x)).toFixed(1).replace(/\.0$/, "")} ${y}`);
+// caminhos gerados a partir de pontos (Catmull-Rom); só o lado esquerdo, o direito é espelhado
+const BODY = "M100.0 60.0 C97.0 60.0 92.8 56.3 91.0 58.0 C89.2 59.7 90.8 67.2 89.0 70.0 C87.2 72.8 84.2 73.5 80.0 75.0 C75.8 76.5 69.0 77.5 64.0 79.0 C59.0 80.5 53.7 81.3 50.0 84.0 C46.3 86.7 43.8 90.3 42.0 95.0 C40.2 99.7 39.8 105.5 39.0 112.0 C38.2 118.5 37.8 126.3 37.0 134.0 C36.2 141.7 35.2 150.3 34.0 158.0 C32.8 165.7 30.8 172.3 30.0 180.0 C29.2 187.7 29.2 197.0 29.0 204.0 C28.8 211.0 29.5 216.7 29.0 222.0 C28.5 227.3 26.3 231.7 26.0 236.0 C25.7 240.3 26.0 245.0 27.0 248.0 C28.0 251.0 30.2 253.7 32.0 254.0 C33.8 254.3 36.5 252.7 38.0 250.0 C39.5 247.3 40.3 242.7 41.0 238.0 C41.7 233.3 41.2 228.7 42.0 222.0 C42.8 215.3 44.8 205.7 46.0 198.0 C47.2 190.3 48.3 182.3 49.0 176.0 C49.7 169.7 49.3 166.0 50.0 160.0 C50.7 154.0 52.0 146.3 53.0 140.0 C54.0 133.7 55.0 126.3 56.0 122.0 C57.0 117.7 58.0 112.3 59.0 114.0 C60.0 115.7 61.2 124.3 62.0 132.0 C62.8 139.7 63.2 151.0 64.0 160.0 C64.8 169.0 67.3 178.3 67.0 186.0 C66.7 193.7 63.7 199.3 62.0 206.0 C60.3 212.7 58.0 218.3 57.0 226.0 C56.0 233.7 55.8 242.7 56.0 252.0 C56.2 261.3 57.2 273.3 58.0 282.0 C58.8 290.7 61.0 296.7 61.0 304.0 C61.0 311.3 58.2 318.0 58.0 326.0 C57.8 334.0 59.0 343.0 60.0 352.0 C61.0 361.0 63.3 373.0 64.0 380.0 C64.7 387.0 65.0 390.0 64.0 394.0 C63.0 398.0 58.3 401.2 58.0 404.0 C57.7 406.8 58.3 409.8 62.0 411.0 C65.7 412.2 76.5 412.5 80.0 411.0 C83.5 409.5 82.7 405.2 83.0 402.0 C83.3 398.8 81.8 397.0 82.0 392.0 C82.2 387.0 83.2 379.7 84.0 372.0 C84.8 364.3 86.3 355.0 87.0 346.0 C87.7 337.0 88.0 325.7 88.0 318.0 C88.0 310.3 86.5 307.0 87.0 300.0 C87.5 293.0 89.7 284.7 91.0 276.0 C92.3 267.3 93.5 254.3 95.0 248.0 C96.5 241.7 98.3 238.0 100.0 238.0 C101.7 238.0 103.5 241.7 105.0 248.0 C106.5 254.3 107.7 267.3 109.0 276.0 C110.3 284.7 112.5 293.0 113.0 300.0 C113.5 307.0 112.0 310.3 112.0 318.0 C112.0 325.7 112.3 337.0 113.0 346.0 C113.7 355.0 115.2 364.3 116.0 372.0 C116.8 379.7 117.8 387.0 118.0 392.0 C118.2 397.0 116.7 398.8 117.0 402.0 C117.3 405.2 116.5 409.5 120.0 411.0 C123.5 412.5 134.3 412.2 138.0 411.0 C141.7 409.8 142.3 406.8 142.0 404.0 C141.7 401.2 137.0 398.0 136.0 394.0 C135.0 390.0 135.3 387.0 136.0 380.0 C136.7 373.0 139.0 361.0 140.0 352.0 C141.0 343.0 142.2 334.0 142.0 326.0 C141.8 318.0 139.0 311.3 139.0 304.0 C139.0 296.7 141.2 290.7 142.0 282.0 C142.8 273.3 143.8 261.3 144.0 252.0 C144.2 242.7 144.0 233.7 143.0 226.0 C142.0 218.3 139.7 212.7 138.0 206.0 C136.3 199.3 133.3 193.7 133.0 186.0 C132.7 178.3 135.2 169.0 136.0 160.0 C136.8 151.0 137.2 139.7 138.0 132.0 C138.8 124.3 140.0 115.7 141.0 114.0 C142.0 112.3 143.0 117.7 144.0 122.0 C145.0 126.3 146.0 133.7 147.0 140.0 C148.0 146.3 149.3 154.0 150.0 160.0 C150.7 166.0 150.3 169.7 151.0 176.0 C151.7 182.3 152.8 190.3 154.0 198.0 C155.2 205.7 157.2 215.3 158.0 222.0 C158.8 228.7 158.3 233.3 159.0 238.0 C159.7 242.7 160.5 247.3 162.0 250.0 C163.5 252.7 166.2 254.3 168.0 254.0 C169.8 253.7 172.0 251.0 173.0 248.0 C174.0 245.0 174.3 240.3 174.0 236.0 C173.7 231.7 171.5 227.3 171.0 222.0 C170.5 216.7 171.2 211.0 171.0 204.0 C170.8 197.0 170.8 187.7 170.0 180.0 C169.2 172.3 167.2 165.7 166.0 158.0 C164.8 150.3 163.8 141.7 163.0 134.0 C162.2 126.3 161.8 118.5 161.0 112.0 C160.2 105.5 159.8 99.7 158.0 95.0 C156.2 90.3 153.7 86.7 150.0 84.0 C146.3 81.3 141.0 80.5 136.0 79.0 C131.0 77.5 124.2 76.5 120.0 75.0 C115.8 73.5 112.8 72.8 111.0 70.0 C109.2 67.2 110.8 59.7 109.0 58.0 C107.2 56.3 103.0 60.0 100.0 60.0 Z";
+const FRONT: Partial<Record<MuscleGroup, string[]>> = {"Costas": ["M90.0 66.0 C88.5 65.5 88.0 71.0 85.0 73.0 C82.0 75.0 71.8 76.8 72.0 78.0 C72.2 79.2 82.3 80.3 86.0 80.0 C89.7 79.7 93.3 78.3 94.0 76.0 C94.7 73.7 91.5 66.5 90.0 66.0 Z"], "Ombros": ["M66.0 82.0 C64.2 80.8 56.7 82.0 53.0 84.0 C49.3 86.0 46.0 90.0 44.0 94.0 C42.0 98.0 41.2 103.8 41.0 108.0 C40.8 112.2 41.7 117.7 43.0 119.0 C44.3 120.3 46.8 118.7 49.0 116.0 C51.2 113.3 53.5 107.2 56.0 103.0 C58.5 98.8 62.3 94.5 64.0 91.0 C65.7 87.5 67.8 83.2 66.0 82.0 Z"], "Peito": ["M97.0 88.0 C94.7 81.7 87.7 83.0 83.0 83.0 C78.3 83.0 72.7 85.2 69.0 88.0 C65.3 90.8 62.2 95.7 61.0 100.0 C59.8 104.3 60.3 110.2 62.0 114.0 C63.7 117.8 67.0 121.0 71.0 123.0 C75.0 125.0 81.7 126.3 86.0 126.0 C90.3 125.7 95.2 127.3 97.0 121.0 C98.8 114.7 99.3 94.3 97.0 88.0 Z"], "Bíceps": ["M51.0 119.0 C49.0 118.5 44.8 122.5 43.0 126.0 C41.2 129.5 40.3 135.3 40.0 140.0 C39.7 144.7 39.8 151.2 41.0 154.0 C42.2 156.8 45.2 158.3 47.0 157.0 C48.8 155.7 50.7 150.7 52.0 146.0 C53.3 141.3 55.2 133.5 55.0 129.0 C54.8 124.5 53.0 119.5 51.0 119.0 Z"], "Antebraço": ["M46.0 164.0 C44.2 164.2 40.2 166.0 38.0 170.0 C35.8 174.0 34.0 181.2 33.0 188.0 C32.0 194.8 31.5 206.2 32.0 211.0 C32.5 215.8 34.5 218.7 36.0 217.0 C37.5 215.3 39.3 206.8 41.0 201.0 C42.7 195.2 44.7 187.3 46.0 182.0 C47.3 176.7 49.0 172.0 49.0 169.0 C49.0 166.0 47.8 163.8 46.0 164.0 Z"], "Abdômen": ["M88.5 131.0 C90.0 128.2 96.0 127.5 97.5 130.0 C99.0 132.5 99.0 143.2 97.5 146.0 C96.0 148.8 90.0 149.5 88.5 147.0 C87.0 144.5 87.0 133.8 88.5 131.0 Z", "M88.5 151.0 C90.0 148.0 96.0 147.3 97.5 150.0 C99.0 152.7 99.0 164.0 97.5 167.0 C96.0 170.0 90.0 170.7 88.5 168.0 C87.0 165.3 87.0 154.0 88.5 151.0 Z", "M88.5 172.0 C89.9 168.8 96.0 168.2 97.5 171.0 C99.0 173.8 98.9 185.8 97.5 189.0 C96.1 192.2 90.5 192.8 89.0 190.0 C87.5 187.2 87.1 175.2 88.5 172.0 Z", "M89.5 194.0 C90.2 190.3 96.2 189.7 97.5 193.0 C98.8 196.3 98.2 210.3 97.5 214.0 C96.8 217.7 94.3 218.3 93.0 215.0 C91.7 211.7 88.8 197.7 89.5 194.0 Z", "M84.5 131.0 C81.2 124.7 69.3 129.5 66.0 134.0 C62.7 138.5 64.2 149.7 64.5 158.0 C64.8 166.3 65.8 177.0 67.5 184.0 C69.2 191.0 72.1 196.2 75.0 200.0 C77.9 203.8 83.2 211.7 85.0 207.0 C86.8 202.3 86.1 184.7 86.0 172.0 C85.9 159.3 87.8 137.3 84.5 131.0 Z"], "Quadríceps": ["M62.0 223.0 C59.9 227.0 58.0 240.5 57.5 250.0 C57.0 259.5 57.8 272.0 59.0 280.0 C60.2 288.0 62.7 294.7 65.0 298.0 C67.3 301.3 71.0 304.7 73.0 300.0 C75.0 295.3 76.5 280.3 77.0 270.0 C77.5 259.7 77.2 245.3 76.0 238.0 C74.8 230.7 72.3 228.5 70.0 226.0 C67.7 223.5 64.1 219.0 62.0 223.0 Z", "M79.5 238.0 C78.5 241.7 81.9 256.2 82.0 266.0 C82.1 275.8 79.2 291.3 80.0 297.0 C80.8 302.7 85.2 302.8 87.0 300.0 C88.8 297.2 90.2 287.0 91.0 280.0 C91.8 273.0 92.5 264.0 92.0 258.0 C91.5 252.0 90.1 247.3 88.0 244.0 C85.9 240.7 80.5 234.3 79.5 238.0 Z"], "Panturrilha": ["M61.0 318.0 C59.2 319.3 58.5 329.0 58.5 336.0 C58.5 343.0 59.8 353.8 61.0 360.0 C62.2 366.2 64.5 374.7 66.0 373.0 C67.5 371.3 69.5 357.5 70.0 350.0 C70.5 342.5 70.5 333.3 69.0 328.0 C67.5 322.7 62.8 316.7 61.0 318.0 Z", "M85.5 320.0 C86.4 322.2 86.4 336.2 86.0 344.0 C85.6 351.8 84.0 365.7 83.0 367.0 C82.0 368.3 80.4 358.0 80.0 352.0 C79.6 346.0 79.6 336.3 80.5 331.0 C81.4 325.7 84.6 317.8 85.5 320.0 Z"]};
+const BACK: Partial<Record<MuscleGroup, string[]>> = {"Costas": ["M100.0 62.0 C98.3 51.3 94.7 61.3 90.0 64.0 C85.3 66.7 73.0 74.3 72.0 78.0 C71.0 81.7 80.7 81.0 84.0 86.0 C87.3 91.0 89.3 101.0 92.0 108.0 C94.7 115.0 98.7 135.7 100.0 128.0 C101.3 120.3 101.7 72.7 100.0 62.0 Z", "M68.0 97.0 C65.2 99.2 62.0 104.8 61.0 112.0 C60.0 119.2 60.5 131.0 62.0 140.0 C63.5 149.0 66.3 158.7 70.0 166.0 C73.7 173.3 80.2 183.7 84.0 184.0 C87.8 184.3 91.3 176.7 93.0 168.0 C94.7 159.3 94.8 141.7 94.0 132.0 C93.2 122.3 90.7 115.5 88.0 110.0 C85.3 104.5 81.3 101.2 78.0 99.0 C74.7 96.8 70.8 94.8 68.0 97.0 Z", "M93.0 172.0 C91.0 174.2 86.7 181.2 86.0 187.0 C85.3 192.8 87.0 203.0 89.0 207.0 C91.0 211.0 96.5 216.5 98.0 211.0 C99.5 205.5 98.8 180.5 98.0 174.0 C97.2 167.5 95.0 169.8 93.0 172.0 Z"], "Ombros": ["M66.0 82.0 C64.2 80.8 56.7 82.0 53.0 84.0 C49.3 86.0 46.0 90.0 44.0 94.0 C42.0 98.0 41.2 103.8 41.0 108.0 C40.8 112.2 41.7 117.7 43.0 119.0 C44.3 120.3 46.8 118.7 49.0 116.0 C51.2 113.3 53.5 107.2 56.0 103.0 C58.5 98.8 62.3 94.5 64.0 91.0 C65.7 87.5 67.8 83.2 66.0 82.0 Z"], "Tríceps": ["M51.0 119.0 C49.0 118.5 44.8 122.5 43.0 126.0 C41.2 129.5 40.3 135.3 40.0 140.0 C39.7 144.7 39.8 151.2 41.0 154.0 C42.2 156.8 45.2 158.3 47.0 157.0 C48.8 155.7 50.7 150.7 52.0 146.0 C53.3 141.3 55.2 133.5 55.0 129.0 C54.8 124.5 53.0 119.5 51.0 119.0 Z"], "Antebraço": ["M46.0 164.0 C44.2 164.2 40.2 166.0 38.0 170.0 C35.8 174.0 34.0 181.2 33.0 188.0 C32.0 194.8 31.5 206.2 32.0 211.0 C32.5 215.8 34.5 218.7 36.0 217.0 C37.5 215.3 39.3 206.8 41.0 201.0 C42.7 195.2 44.7 187.3 46.0 182.0 C47.3 176.7 49.0 172.0 49.0 169.0 C49.0 166.0 47.8 163.8 46.0 164.0 Z"], "Glúteos": ["M98.0 212.0 C95.7 205.3 89.0 208.3 84.0 209.0 C79.0 209.7 71.8 211.8 68.0 216.0 C64.2 220.2 61.3 228.5 61.0 234.0 C60.7 239.5 62.5 245.5 66.0 249.0 C69.5 252.5 76.7 255.0 82.0 255.0 C87.3 255.0 95.3 256.2 98.0 249.0 C100.7 241.8 100.3 218.7 98.0 212.0 Z"], "Posterior": ["M62.0 259.0 C59.2 262.3 58.0 274.2 58.0 281.0 C58.0 287.8 59.8 296.3 62.0 300.0 C64.2 303.7 68.5 306.0 71.0 303.0 C73.5 300.0 76.3 289.0 77.0 282.0 C77.7 275.0 77.5 264.8 75.0 261.0 C72.5 257.2 64.8 255.7 62.0 259.0 Z", "M79.0 260.0 C77.3 263.8 81.0 276.8 81.0 284.0 C81.0 291.2 78.0 300.2 79.0 303.0 C80.0 305.8 85.0 304.8 87.0 301.0 C89.0 297.2 90.3 286.7 91.0 280.0 C91.7 273.3 93.0 264.3 91.0 261.0 C89.0 257.7 80.7 256.2 79.0 260.0 Z"], "Panturrilha": ["M61.0 316.0 C58.5 319.3 57.7 330.0 58.0 338.0 C58.3 346.0 60.8 358.8 63.0 364.0 C65.2 369.2 69.0 372.7 71.0 369.0 C73.0 365.3 74.7 350.5 75.0 342.0 C75.3 333.5 75.3 322.3 73.0 318.0 C70.7 313.7 63.5 312.7 61.0 316.0 Z", "M77.0 318.0 C75.8 322.3 78.2 335.8 78.0 344.0 C77.8 352.2 75.2 363.8 76.0 367.0 C76.8 370.2 81.2 367.8 83.0 363.0 C84.8 358.2 86.7 345.5 87.0 338.0 C87.3 330.5 86.7 321.3 85.0 318.0 C83.3 314.7 78.2 313.7 77.0 318.0 Z"]};
+const FRONT_DETAIL: string[] = ["M96.0 240.0 C96.3 242.0 91.7 244.7 90.0 244.0 C88.3 243.3 86.3 238.0 86.0 236.0 C85.7 234.0 86.3 231.3 88.0 232.0 C89.7 232.7 95.7 238.0 96.0 240.0 Z", "M77.0 305.0 C74.7 305.0 71.7 308.2 71.0 310.0 C70.3 311.8 71.3 315.0 73.0 316.0 C74.7 317.0 79.0 317.0 81.0 316.0 C83.0 315.0 85.7 311.8 85.0 310.0 C84.3 308.2 79.3 305.0 77.0 305.0 Z", "M73.0 322.0 C72.2 326.3 71.7 340.8 72.0 350.0 C72.3 359.2 74.0 372.2 75.0 377.0 C76.0 381.8 77.3 383.2 78.0 379.0 C78.7 374.8 79.2 361.2 79.0 352.0 C78.8 342.8 78.0 329.0 77.0 324.0 C76.0 319.0 73.8 317.7 73.0 322.0 Z"];
+const BACK_DETAIL: string[] = ["M78.0 307.0 C75.0 307.2 71.0 308.8 70.0 310.0 C69.0 311.2 69.3 313.3 72.0 314.0 C74.7 314.7 83.3 314.8 86.0 314.0 C88.7 313.2 89.3 310.2 88.0 309.0 C86.7 307.8 81.0 306.8 78.0 307.0 Z"];
+const MIRROR = "translate(200 0) scale(-1 1)";
 
-type Shape = { group: MuscleGroup; d: string; both?: boolean };
-
-const SILHOUETTE = [
-  "M72 40 L88 40 L90 54 L70 54 Z",
-  "M52 56 Q80 49 108 56 L117 70 L113 128 Q111 160 105 178 L55 178 Q49 160 47 128 L43 70 Z",
-  "M45 61 Q30 69 29 100 L27 134 L43 136 L48 104 Z",
-  mirror("M45 61 Q30 69 29 100 L27 134 L43 136 L48 104 Z"),
-  "M27 132 L21 184 L35 186 L43 134 Z",
-  mirror("M27 132 L21 184 L35 186 L43 134 Z"),
-  "M55 176 L105 176 L109 198 L51 198 Z",
-  "M51 192 L80 196 L78 272 L57 272 Q49 232 51 192 Z",
-  mirror("M51 192 L80 196 L78 272 L57 272 Q49 232 51 192 Z"),
-  "M57 270 L78 270 L74 342 L61 342 Z",
-  mirror("M57 270 L78 270 L74 342 L61 342 Z"),
-];
-
-const FRONT: Shape[] = [
-  { group: "Ombros", d: "M48 58 Q33 62 32 83 Q39 90 47 85 Q51 70 56 61 Z", both: true },
-  { group: "Peito", d: "M79 62 Q63 59 55 65 Q50 80 56 93 Q68 99 79 95 Z", both: true },
-  { group: "Bíceps", d: "M37 88 Q30 104 31 122 Q38 128 44 120 Q47 104 46 90 Z", both: true },
-  { group: "Antebraço", d: "M31 137 Q24 155 24 175 L33 177 Q40 157 42 139 Z", both: true },
-  { group: "Abdômen", d: "M70 100 L90 100 Q92 132 88 164 L72 164 Q68 132 70 100 Z" },
-  { group: "Abdômen", d: "M58 102 Q55 130 61 160 L68 160 Q66 130 67 102 Z", both: true },
-  { group: "Quadríceps", d: "M56 201 Q51 232 60 266 L74 267 Q81 232 78 203 Z", both: true },
-  { group: "Panturrilha", d: "M60 281 Q58 302 63 334 L69 334 Q72 302 70 281 Z", both: true },
-];
-
-const BACK: Shape[] = [
-  { group: "Costas", d: "M70 44 L90 44 L101 60 L80 92 L59 60 Z" },
-  { group: "Costas", d: "M54 68 Q49 100 60 134 L76 122 L78 94 Z", both: true },
-  { group: "Costas", d: "M71 128 L89 128 L90 160 L70 160 Z" },
-  { group: "Ombros", d: "M48 58 Q33 62 32 83 Q39 90 47 85 Q51 70 56 61 Z", both: true },
-  { group: "Tríceps", d: "M37 88 Q30 105 32 123 Q39 128 45 120 Q48 104 46 90 Z", both: true },
-  { group: "Antebraço", d: "M31 137 Q24 155 24 175 L33 177 Q40 157 42 139 Z", both: true },
-  { group: "Glúteos", d: "M54 178 Q52 196 60 206 Q72 210 79 200 L79 180 Q66 172 54 178 Z", both: true },
-  { group: "Posterior", d: "M56 212 Q53 240 60 266 L74 266 Q79 240 77 212 Z", both: true },
-  { group: "Panturrilha", d: "M58 276 Q53 300 62 331 L70 331 Q77 300 72 276 Z", both: true },
-];
-
-function Figure({ shapes, sets, selected, onSelect, title, front }: { shapes: Shape[]; sets: Record<string, number>; selected: string | null; onSelect: (g: MuscleGroup) => void; title: string; front?: boolean }) {
+function Figure({
+  shapes,
+  detail,
+  sets,
+  selected,
+  onSelect,
+  title,
+}: {
+  shapes: Partial<Record<MuscleGroup, string[]>>;
+  detail: string[];
+  sets: Record<string, number>;
+  selected: string | null;
+  onSelect: (g: MuscleGroup) => void;
+  title: string;
+}) {
+  const muscles = Object.entries(shapes) as [MuscleGroup, string[]][];
+  const draw = (side: "l" | "r") =>
+    muscles.flatMap(([group, ds]) =>
+      ds.map((d, k) => {
+        const on = selected === group;
+        return (
+          <path
+            key={`${side}-${group}-${k}`}
+            d={d}
+            transform={side === "r" ? MIRROR : undefined}
+            strokeWidth={on ? 2.2 : 1.4}
+            strokeLinejoin="round"
+            onClick={() => onSelect(group)}
+            style={{
+              fill: colorFor(sets[group] ?? 0),
+              stroke: on ? "var(--color-ink)" : "var(--color-card)",
+              cursor: "pointer",
+              transition: "fill .35s ease",
+            }}
+          >
+            <title>{group}</title>
+          </path>
+        );
+      }),
+    );
   return (
     <figure className="flex flex-col items-center">
-      <svg viewBox="0 0 160 356" className="h-[320px] w-auto" role="img" aria-label={`Corpo ${title}`}>
-        <ellipse cx="80" cy="25" rx="15" ry="18" style={{ fill: SKIN }} />
-        {SILHOUETTE.map((d, i) => (
-          <path key={i} d={d} style={{ fill: SKIN }} />
-        ))}
-        {shapes.flatMap((s, i) =>
-          [s.d, ...(s.both ? [mirror(s.d)] : [])].map((d, k) => (
-            <path
-              key={`${i}-${k}`}
-              d={d}
-              strokeWidth={selected === s.group ? 2.2 : 1.6}
-              strokeLinejoin="round"
-              onClick={() => onSelect(s.group)}
-              style={{
-                fill: colorFor(sets[s.group] ?? 0),
-                stroke: selected === s.group ? "var(--color-ink)" : "var(--color-card)",
-                cursor: "pointer",
-                transition: "fill .3s",
-              }}
-            />
-          )),
-        )}
-        {front && (
-          <g style={{ stroke: "var(--color-card)" }} strokeWidth={1.4} strokeLinecap="round" pointerEvents="none" opacity={0.9}>
-            <path d="M80 102 L80 162 M71 117 L89 117 M71 132 L89 132 M72 147 L88 147" />
+      <svg viewBox="22 8 156 408" className="h-[330px] w-auto" role="img" aria-label={`Corpo, ${title.toLowerCase()}`}>
+        <ellipse cx="100" cy="34" rx="16.5" ry="21" style={{ fill: "var(--color-skin)" }} />
+        <path d={BODY} style={{ fill: "var(--color-skin)" }} />
+        {detail.map((d, i) => (
+          <g key={i} style={{ fill: "var(--color-skin-2)" }} opacity={0.8}>
+            <path d={d} />
+            <path d={d} transform={MIRROR} />
           </g>
-        )}
+        ))}
+        {draw("l")}
+        {draw("r")}
       </svg>
-      <figcaption className="mt-1 text-[11.5px] font-bold uppercase tracking-[0.12em] text-muted">{title}</figcaption>
+      <figcaption className="mt-2 text-[13px] font-medium text-muted">{title}</figcaption>
     </figure>
   );
 }
@@ -105,50 +93,47 @@ export function BodyMap({ sets }: { sets: Record<string, number> }) {
   return (
     <div>
       <div className="grid grid-cols-2">
-        <Figure shapes={FRONT} sets={sets} selected={selected} onSelect={setSelected} title="Frente" front />
-        <Figure shapes={BACK} sets={sets} selected={selected} onSelect={setSelected} title="Costas" />
+        <Figure shapes={FRONT} detail={FRONT_DETAIL} sets={sets} selected={selected} onSelect={setSelected} title="Frente" />
+        <Figure shapes={BACK} detail={BACK_DETAIL} sets={sets} selected={selected} onSelect={setSelected} title="Costas" />
       </div>
 
-      <div className="mt-3 min-h-[44px] rounded-[14px] bg-soft px-3.5 py-2.5 text-[13.5px]">
+      <div className="mt-4 flex min-h-[52px] items-center rounded-[15px] bg-soft px-4 py-3 text-[14px] leading-snug">
         {selected ? (
           <p>
-            <span className="font-bold">{selected}</span>: <span className="tabular font-bold">{sel}</span> {sel === 1 ? "série" : "séries"} nos últimos 7 dias
-            <span className="text-muted">
-              {" · "}
-              {sel! < 10 ? "abaixo da faixa de 10–20" : sel! <= 20 ? "dentro da faixa de 10–20" : "acima de 20"}
-            </span>
+            <span className="font-semibold">{selected}</span>: <span className="t-num text-[16px]">{sel}</span> {sel === 1 ? "série" : "séries"} em 7 dias.{" "}
+            <span className="text-muted">{sel! < 10 ? "Abaixo da faixa de 10–20." : sel! <= 20 ? "Dentro da faixa de 10–20." : "Acima de 20."}</span>
           </p>
         ) : (
-          <p className="text-muted">Toque num músculo pra ver as séries. Referência comum: 10 a 20 séries por semana.</p>
+          <p className="text-muted">Toque num músculo pra ver as séries. Referência comum: 10 a 20 por semana.</p>
         )}
       </div>
 
       {/* legenda */}
-      <div className="mt-3 flex items-center gap-1">
+      <div className="mt-4 flex items-center gap-1">
         {SCALE.map((s) => (
           <div key={s.min} className="flex-1 text-center">
-            <span className="block h-2.5 rounded-full" style={{ background: s.color }} />
-            <span className="mt-1 block text-[10.5px] font-semibold text-muted">{s.label}</span>
+            <span className="block h-2 rounded-full" style={{ background: s.color }} />
+            <span className="t-num mt-1.5 block text-[12.5px] text-muted">{s.label}</span>
           </div>
         ))}
       </div>
 
       {/* tabela: o mesmo dado em barras, pra ler sem depender da cor */}
-      <ul className="mt-4 space-y-2">
+      <ul className="mt-5 space-y-2.5 border-t border-line pt-4">
         {ranked.map(({ m, n }) => (
           <li key={m}>
             <button onClick={() => setSelected(m)} className="flex w-full items-center gap-3 text-left">
-              <span className={`w-[86px] shrink-0 text-[13.5px] ${selected === m ? "font-bold" : "font-medium text-ink-2"}`}>{m}</span>
-              <span className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-soft">
-                <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(n / max) * 100}%`, background: colorFor(n) }} />
-                <span className="absolute inset-y-0 border-l border-dashed border-muted/60" style={{ left: `${(10 / max) * 100}%` }} />
+              <span className={`w-[88px] shrink-0 text-[14px] ${selected === m ? "font-semibold text-ink" : "font-medium text-ink-2"}`}>{m}</span>
+              <span className="relative h-2 flex-1 overflow-hidden rounded-full bg-soft">
+                <span className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style={{ width: `${(n / max) * 100}%`, background: colorFor(n) }} />
+                <span className="absolute inset-y-0 w-px bg-ink/30" style={{ left: `${(10 / max) * 100}%` }} />
               </span>
-              <span className="tabular w-7 text-right font-display text-[13.5px] font-extrabold">{n}</span>
+              <span className={`t-num w-7 text-right text-[16px] ${n ? "text-ink" : "text-faint"}`}>{n}</span>
             </button>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[12px] text-muted">A linha tracejada marca 10 séries. Aquecimento não conta.</p>
+      <p className="mt-3 text-[12.5px] text-muted">A linha fina marca 10 séries. Aquecimento não conta.</p>
     </div>
   );
 }

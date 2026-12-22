@@ -1,12 +1,16 @@
 import { db, alive, counts } from "./db";
-import { detectPRs } from "./stats";
+import { detectPRs, loadFinished } from "./stats";
+import { dailyLedger, todayIndex, type LedgerDay } from "./ledger";
 import { fmtDuration, fmtKg, fmtVolume } from "./format";
 
 /* Gera a imagem do treino (1080×1920, formato de story) num <canvas>, sem servidor. */
 
 const W = 1080;
 const H = 1920;
-const FONT = '"Plus Jakarta Sans Variable", -apple-system, "SF Pro Display", sans-serif';
+const FONT = '"Archivo Variable", -apple-system, "SF Pro Display", sans-serif';
+// larguras do Archivo pelo atalho de fonte do canvas: títulos largos, números condensados
+const WIDE = "semi-expanded";
+const NARROW = "semi-condensed";
 
 export type CardData = {
   name: string;
@@ -16,6 +20,8 @@ export type CardData = {
   sets: number;
   rows: { name: string; best: string; pr: boolean; sets: number }[];
   prCount: number;
+  ledger: LedgerDay[];
+  today: number;
 };
 
 export async function loadCardData(sessionId: string): Promise<CardData | null> {
@@ -38,7 +44,12 @@ export async function loadCardData(sessionId: string): Promise<CardData | null> 
       };
     })
     .filter(Boolean) as CardData["rows"];
+  const all = await loadFinished();
+  // a linha mostra o histórico até o dia deste treino (útil ao compartilhar um treino antigo)
+  const ledger = dailyLedger({ ...all, sessions: all.sessions.filter((x) => x.startedAt <= s.startedAt) }, 9, s.startedAt);
   return {
+    ledger,
+    today: todayIndex(ledger, s.startedAt),
     name: s.name,
     date: s.startedAt,
     duration: (s.endedAt ?? Date.now()) - s.startedAt,
@@ -88,182 +99,236 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLine
 
 export async function renderCard(d: CardData): Promise<Blob> {
   try {
-    await Promise.all([document.fonts.load(`800 100px ${FONT}`), document.fonts.load(`600 40px ${FONT}`)]);
+    await Promise.all([
+      document.fonts.load(`800 ${WIDE} 100px ${FONT}`),
+      document.fonts.load(`650 ${NARROW} 100px ${FONT}`),
+      document.fonts.load(`500 40px ${FONT}`),
+    ]);
   } catch {}
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
   const ctx = c.getContext("2d")!;
+  const ICE = "rgba(214,226,255,0.72)";
+  const DIM = "rgba(214,226,255,0.45)";
+  const HAIR = "rgba(255,255,255,0.1)";
 
-  // fundo
-  const bg = ctx.createLinearGradient(0, 0, W * 0.4, H);
-  bg.addColorStop(0, "#071534");
-  bg.addColorStop(0.55, "#0d2353");
-  bg.addColorStop(1, "#163a8f");
-  ctx.fillStyle = bg;
+  // fundo: tinta quase preta com a luz de cobalto vindo de cima
+  ctx.fillStyle = "#070c1c";
   ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W * 0.95, 80, 0, W * 0.95, 80, 900);
-  glow.addColorStop(0, "rgba(90,169,255,0.55)");
-  glow.addColorStop(1, "rgba(90,169,255,0)");
+  const glow = ctx.createRadialGradient(W / 2, -260, 0, W / 2, -260, 1500);
+  glow.addColorStop(0, "rgba(60,100,255,0.42)");
+  glow.addColorStop(0.55, "rgba(40,70,200,0.10)");
+  glow.addColorStop(1, "rgba(40,70,200,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
-  const glow2 = ctx.createRadialGradient(0, H, 0, 0, H, 900);
-  glow2.addColorStop(0, "rgba(47,107,255,0.45)");
-  glow2.addColorStop(1, "rgba(47,107,255,0)");
-  ctx.fillStyle = glow2;
-  ctx.fillRect(0, 0, W, H);
-  // grade sutil no topo, sumindo pra baixo
-  const gridFade = ctx.createLinearGradient(0, 0, 0, 760);
-  gridFade.addColorStop(0, "rgba(255,255,255,0.05)");
-  gridFade.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.strokeStyle = gridFade;
-  ctx.lineWidth = 2;
-  for (let x = 0; x <= W; x += 60) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, 760);
-    ctx.stroke();
-  }
-  for (let y = 0; y <= 760; y += 60) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(W, y);
-    ctx.stroke();
-  }
 
-  const P = 84;
-  // marca
-  ctx.fillStyle = "#fff";
-  rr(ctx, P, 112, 22, 78, 11);
-  ctx.fill();
-  rr(ctx, P + 52, 112, 22, 78, 11);
-  ctx.fill();
-  ctx.fillStyle = "#78beff";
-  rr(ctx, P + 22, 143, 30, 15, 5);
-  ctx.fill();
-  ctx.fillStyle = "#fff";
-  ctx.font = `800 46px ${FONT}`;
-  ctx.textBaseline = "middle";
-  ctx.fillText("HEXIS", P + 100, 152);
-  ctx.textAlign = "right";
-  ctx.font = `700 34px ${FONT}`;
-  ctx.fillStyle = "rgba(207,226,255,0.8)";
-  ctx.fillText(new Date(d.date).toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, "").toUpperCase(), W - P, 152);
-  ctx.textAlign = "left";
+  const P = 96;
   ctx.textBaseline = "alphabetic";
 
+  // marca: duas anilhas e a barra
+  ctx.fillStyle = "#fff";
+  rr(ctx, P, 118, 20, 64, 10);
+  ctx.fill();
+  rr(ctx, P + 44, 118, 20, 64, 10);
+  ctx.fill();
+  ctx.fillStyle = "#8fb0ff";
+  rr(ctx, P + 20, 143, 24, 14, 4);
+  ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.font = `800 ${WIDE} 40px ${FONT}`;
+  ctx.fillText("Hexis", P + 92, 165);
+  ctx.textAlign = "right";
+  ctx.font = `500 34px ${FONT}`;
+  ctx.fillStyle = ICE;
+  const dateTxt = new Date(d.date).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short" }).replace(/\./g, "").replace("-feira", "");
+  ctx.fillText(dateTxt.charAt(0).toUpperCase() + dateTxt.slice(1), W - P, 163);
+  ctx.textAlign = "left";
+
   // título
-  ctx.fillStyle = "#5aa9ff";
-  ctx.font = `800 34px ${FONT}`;
-  ctx.fillText("TREINO CONCLUÍDO", P, 360);
-  ctx.font = `800 112px ${FONT}`;
-  const titleLines = wrap(ctx, d.name, W - P * 2, 2);
-  const tg = ctx.createLinearGradient(0, 380, 0, 640);
-  tg.addColorStop(0, "#ffffff");
-  tg.addColorStop(1, "#cfe2ff");
-  ctx.fillStyle = tg;
-  titleLines.forEach((l, i) => ctx.fillText(l, P, 488 + i * 122));
-  const afterTitle = 488 + (titleLines.length - 1) * 122;
+  ctx.font = `500 40px ${FONT}`;
+  ctx.fillStyle = ICE;
+  ctx.fillText("Treino concluído", P, 372);
+  ctx.font = `800 ${WIDE} 116px ${FONT}`;
+  let titleLines = wrap(ctx, d.name, W - P * 2, 2);
+  const twoLines = titleLines.length > 1;
+  if (twoLines) {
+    ctx.font = `800 ${WIDE} 100px ${FONT}`;
+    titleLines = wrap(ctx, d.name, W - P * 2, 2);
+  }
+  const lh = twoLines ? 104 : 118;
+  ctx.fillStyle = "#fff";
+  titleLines.forEach((l, i) => ctx.fillText(l, P, 486 + i * lh));
+  let y = 486 + (titleLines.length - 1) * lh;
 
-  // números
-  const statY = afterTitle + 90;
-  const gap = 24;
-  const bw = (W - P * 2 - gap * 2) / 3;
+  // número herói: volume
+  const vol = d.volume >= 1000 ? (d.volume / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : fmtKg(d.volume);
+  const unit = d.volume >= 1000 ? "t" : "kg";
+  const heroSize = twoLines ? 220 : 280;
+  y += twoLines ? 236 : 290;
+  ctx.font = `650 ${NARROW} ${heroSize}px ${FONT}`;
+  ctx.fillStyle = "#fff";
+  ctx.fillText(vol, P - 8, y);
+  const vw = ctx.measureText(vol).width;
+  ctx.font = `600 64px ${FONT}`;
+  ctx.fillStyle = ICE;
+  ctx.fillText(unit, P + vw + 10, y);
+  ctx.font = `500 38px ${FONT}`;
+  ctx.fillText("levantados", P, y + (twoLines ? 78 : 92));
+
+  // números de apoio, separados por linhas finas
+  y += twoLines ? 140 : 170;
+  ctx.fillStyle = HAIR;
+  ctx.fillRect(P, y, W - P * 2, 2);
+  const dur = fmtDuration(d.duration);
+  const durMin = dur.endsWith(" min");
   const stats: [string, string][] = [
-    ["VOLUME", fmtVolume(d.volume)],
-    ["DURAÇÃO", fmtDuration(d.duration)],
-    ["SÉRIES", String(d.sets)],
+    [durMin ? dur.replace(" min", "") : dur, durMin ? "min de treino" : "de treino"],
+    [String(d.sets), d.sets === 1 ? "série" : "séries"],
+    [String(d.rows.length), d.rows.length === 1 ? "exercício" : "exercícios"],
   ];
-  stats.forEach(([label, value], i) => {
-    const x = P + i * (bw + gap);
-    if (i === 0) {
-      const g = ctx.createLinearGradient(x, statY, x + bw, statY + 210);
-      g.addColorStop(0, "#3d7bff");
-      g.addColorStop(1, "#1d4fd8");
-      ctx.fillStyle = g;
-    } else ctx.fillStyle = "rgba(255,255,255,0.08)";
-    rr(ctx, x, statY, bw, 210, 40);
-    ctx.fill();
+  const colW = (W - P * 2) / 3;
+  stats.forEach(([v, l], i) => {
+    const x = P + i * colW + (i ? 40 : 0);
     if (i) {
-      ctx.strokeStyle = "rgba(255,255,255,0.12)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      ctx.fillStyle = HAIR;
+      ctx.fillRect(P + i * colW, y + 40, 2, 130);
     }
-    ctx.fillStyle = i === 0 ? "rgba(255,255,255,0.8)" : "rgba(207,226,255,0.6)";
-    ctx.font = `800 26px ${FONT}`;
-    ctx.fillText(label, x + 34, statY + 66);
+    ctx.font = `650 ${NARROW} 92px ${FONT}`;
     ctx.fillStyle = "#fff";
-    ctx.font = `800 64px ${FONT}`;
-    ctx.fillText(fitText(ctx, value, bw - 60), x + 34, statY + 160);
+    ctx.fillText(fitText(ctx, v, colW - 50), x, y + 128);
+    ctx.font = `500 34px ${FONT}`;
+    ctx.fillStyle = ICE;
+    ctx.fillText(l, x, y + 178);
   });
+  y += 214;
+  ctx.fillStyle = HAIR;
+  ctx.fillRect(P, y, W - P * 2, 2);
 
-  // recordes
-  let y = statY + 290;
-  if (d.prCount > 0) {
-    const label = d.prCount === 1 ? "1 RECORDE BATIDO" : `${d.prCount} RECORDES BATIDOS`;
-    ctx.font = `800 30px ${FONT}`;
-    const tw = ctx.measureText(label).width;
-    ctx.fillStyle = "rgba(90,169,255,0.18)";
-    rr(ctx, P, y - 50, tw + 100, 72, 36);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(90,169,255,0.5)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = "#5aa9ff";
-    ctx.beginPath();
-    ctx.arc(P + 40, y - 14, 11, 0, Math.PI * 2);
-    ctx.fill();
+  // exercícios: cabem quantos houver espaço até a linha
+  const LY = H - 330;
+  const rowH = 84;
+  y += 30;
+  const room = LY - 70 - y;
+  let fit = Math.max(1, Math.floor(room / rowH));
+  if (d.rows.length > fit) fit = Math.max(1, Math.floor((room - 50) / rowH));
+  const rows = d.rows.slice(0, Math.min(6, fit));
+  rows.forEach((r, i) => {
+    const ry = y + i * rowH + 58;
+    ctx.textAlign = "right";
+    ctx.font = `650 ${NARROW} 50px ${FONT}`;
+    ctx.fillStyle = r.pr ? "#8fb0ff" : "#fff";
+    ctx.fillText(r.best, W - P, ry);
+    const bw = ctx.measureText(r.best).width;
+    ctx.textAlign = "left";
+    let nx = P;
+    if (r.pr) {
+      ctx.fillStyle = "#4a78ff";
+      rr(ctx, P, ry - 36, 142, 46, 23);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = `700 26px ${FONT}`;
+      ctx.fillText("Recorde", P + 22, ry - 5);
+      nx = P + 160;
+    }
+    ctx.font = `600 38px ${FONT}`;
     ctx.fillStyle = "#fff";
-    ctx.fillText(label, P + 66, y - 3);
-    y += 70;
+    ctx.fillText(fitText(ctx, r.name, W - P - bw - 40 - nx), nx, ry);
+  });
+  y += rows.length * rowH;
+  if (d.rows.length > rows.length) {
+    ctx.font = `500 32px ${FONT}`;
+    ctx.fillStyle = DIM;
+    ctx.fillText(`e mais ${d.rows.length - rows.length} exercícios`, P, y + 50);
   }
 
-  // exercícios
-  const rows = d.rows.slice(0, 6);
-  const rowH = 112;
-  const boxH = rows.length * rowH + (d.rows.length > 6 ? 70 : 0) + 30;
-  ctx.fillStyle = "rgba(255,255,255,0.06)";
-  rr(ctx, P, y, W - P * 2, boxH, 44);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.1)";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  rows.forEach((r, i) => {
-    const ry = y + 15 + i * rowH;
-    if (i) {
-      ctx.strokeStyle = "rgba(255,255,255,0.08)";
-      ctx.beginPath();
-      ctx.moveTo(P + 40, ry);
-      ctx.lineTo(W - P - 40, ry);
-      ctx.stroke();
-    }
+  // a linha: 8 semanas de marcas + a semana atual
+  const LH = 120;
+  drawLedger(ctx, d.ledger, d.today, P, LY, W - P * 2, LH);
+  ctx.font = `500 30px ${FONT}`;
+  ctx.fillStyle = DIM;
+  ctx.fillText("Últimas 8 semanas", P, LY + LH + 52);
+  if (d.prCount > 0) {
     ctx.textAlign = "right";
-    ctx.font = `800 40px ${FONT}`;
-    ctx.fillStyle = r.pr ? "#5aa9ff" : "#fff";
-    ctx.fillText(r.best, W - P - 40, ry + 68);
-    const bestW = ctx.measureText(r.best).width;
+    ctx.fillStyle = "#8fb0ff";
+    ctx.font = `600 30px ${FONT}`;
+    ctx.fillText(d.prCount === 1 ? "1 recorde hoje" : `${d.prCount} recordes hoje`, W - P - 330, LY + LH + 52);
     ctx.textAlign = "left";
-    ctx.font = `700 36px ${FONT}`;
-    ctx.fillStyle = "#fff";
-    const nameMax = W - P * 2 - 80 - bestW - 40 - (r.pr ? 50 : 0);
-    ctx.fillText(fitText(ctx, r.name, nameMax), P + 40, ry + 56);
-    ctx.font = `600 26px ${FONT}`;
-    ctx.fillStyle = "rgba(207,226,255,0.55)";
-    ctx.fillText(`${r.sets} ${r.sets === 1 ? "série" : "séries"}${r.pr ? " · recorde" : ""}`, P + 40, ry + 92);
-  });
-  if (d.rows.length > 6) {
-    ctx.font = `700 30px ${FONT}`;
-    ctx.fillStyle = "rgba(207,226,255,0.6)";
-    ctx.fillText(`+ ${d.rows.length - 6} exercícios`, P + 40, y + 15 + rows.length * rowH + 44);
   }
 
   // rodapé
   ctx.textAlign = "center";
-  ctx.font = `600 30px ${FONT}`;
-  ctx.fillStyle = "rgba(207,226,255,0.55)";
-  ctx.fillText("ἕξις · aquilo que você se torna pela repetição", W / 2, H - 90);
+  ctx.font = `500 28px ${FONT}`;
+  ctx.fillStyle = DIM;
+  ctx.fillText("ἕξις: aquilo que você se torna pela repetição", W / 2, H - 74);
 
   return new Promise((res) => c.toBlob((b) => res(b!), "image/png"));
+}
+
+/** A mesma linha da tela Hoje, desenhada no canvas */
+function drawLedger(ctx: CanvasRenderingContext2D, days: LedgerDay[], today: number, x: number, y: number, w: number, h: number) {
+  if (!days.length) return;
+  const max = Math.max(12, ...days.map((d) => d.sets));
+  const hv = (d: LedgerDay) => (d.sets > 0 ? 0.34 + 0.66 * Math.min(1, d.sets / max) : 0);
+  const capW = 26;
+  const capGap = 12;
+  const weekW = 7 * capW + 6 * capGap;
+  const pastW = w - weekW - 36;
+  const past = days.slice(0, -7);
+  const weeks = past.length / 7;
+  const tick = 4;
+  const inner = 4;
+  const groupW = 7 * tick + 6 * inner;
+  const groupGap = (pastW - weeks * groupW) / Math.max(1, weeks - 1);
+  past.forEach((d, i) => {
+    const wi = Math.floor(i / 7);
+    const di = i % 7;
+    const tx = x + wi * (groupW + groupGap) + di * (tick + inner);
+    const v = hv(d);
+    if (v) {
+      ctx.fillStyle = `rgba(255,255,255,${0.5 + 0.5 * ((wi + 1) / weeks)})`;
+      rr(ctx, tx, y + h - v * h, tick, v * h, 2);
+    } else {
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      rr(ctx, tx, y + h - 6, tick, 6, 2);
+    }
+    ctx.fill();
+  });
+  const wx = x + w - weekW;
+  const LETTERS = ["S", "T", "Q", "Q", "S", "S", "D"];
+  days.slice(-7).forEach((d, i) => {
+    const idx = days.length - 7 + i;
+    const cx = wx + i * (capW + capGap);
+    const future = idx > today;
+    if (!future) {
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      rr(ctx, cx, y, capW, h, capW / 2);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 2;
+      rr(ctx, cx + 1, y + 1, capW - 2, h - 2, capW / 2 - 1);
+      ctx.stroke();
+    }
+    if (idx === today) {
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 3;
+      rr(ctx, cx + 1.5, y + 1.5, capW - 3, h - 3, capW / 2 - 1.5);
+      ctx.stroke();
+    }
+    const v = hv(d);
+    if (v) {
+      const fh = Math.max(v, 0.42) * h;
+      ctx.fillStyle = "#fff";
+      rr(ctx, cx, y + h - fh, capW, fh, capW / 2);
+      ctx.fill();
+    }
+    ctx.font = `600 24px ${FONT}`;
+    ctx.textAlign = "center";
+    ctx.fillStyle = idx === today ? "#fff" : "rgba(214,226,255,0.45)";
+    ctx.fillText(LETTERS[i], cx + capW / 2, y + h + 52);
+    ctx.textAlign = "left";
+  });
 }
 
 export async function shareImage(blob: Blob, name: string) {

@@ -54,7 +54,7 @@ export function ExercisePicker({
 
   return (
     <Sheet open={open} onClose={close} title={title} subtitle={multi ? (picked.length ? `${picked.length} selecionado${picked.length > 1 ? "s" : ""}` : "Toque pra selecionar") : undefined} full>
-      <div className="sticky top-0 z-10 bg-bg/95 px-5 pb-3 backdrop-blur-md">
+      <div className="sticky top-0 z-10 bg-sheet/95 px-5 pb-3 backdrop-blur-md">
         <SearchField value={q} onChange={setQ} placeholder="Buscar exercício" />
         <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 py-1">
           <Chip active={!muscle} onClick={() => setMuscle(null)}>
@@ -81,22 +81,22 @@ export function ExercisePicker({
         ) : (
           <button
             onClick={() => setCreating(true)}
-            className="press mb-3 flex w-full items-center gap-3 rounded-[20px] border-[1.5px] border-dashed border-royal/35 bg-tint/60 px-4 py-3.5 text-left font-display text-[15px] font-bold text-royal"
+            className="press mb-3 flex w-full items-center gap-3 rounded-[20px] border-[1.5px] border-dashed border-blue/35 bg-tint/50 px-4 py-3 text-left text-[15.5px] font-semibold text-blue-ink"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-royal text-white">
+            <span className="grid h-9 w-9 place-items-center rounded-[11px] bg-blue text-white">
               <IconPlus size={18} strokeWidth={2.4} />
             </span>
             Criar exercício{q ? ` “${q}”` : ""}
           </button>
         )}
 
-        <ul className="overflow-hidden rounded-[24px] bg-card shadow-card">
+        <ul className="card overflow-hidden">
           {list.map((e, i) => {
             const on = picked.includes(e.id);
             return (
               <li key={e.id} className={i ? "border-t border-line" : ""}>
-                <button onClick={() => toggle(e.id)} className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${on ? "bg-tint/70" : "active:bg-soft"}`}>
-                  <ExerciseThumb id={e.id} muscle={e.muscle} size={44} />
+                <button onClick={() => toggle(e.id)} aria-pressed={multi ? on : undefined} className={`flex w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors ${on ? "bg-tint" : "active:bg-soft"}`}>
+                  <ExerciseThumb id={e.id} muscle={e.muscle} size={46} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[16px] font-semibold">{e.name}</p>
                     <p className="text-[13px] text-muted">
@@ -106,8 +106,8 @@ export function ExercisePicker({
                   </div>
                   {multi && (
                     <span
-                      className={`grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full transition-all ${
-                        on ? "grad-royal animate-pop text-white shadow-glow" : "border-2 border-line"
+                      className={`grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full transition-colors ${
+                        on ? "animate-pop bg-blue text-white" : "ring-[1.5px] ring-inset ring-line-2"
                       }`}
                     >
                       {on && <IconCheck size={15} strokeWidth={3} />}
@@ -122,7 +122,7 @@ export function ExercisePicker({
       </div>
 
       {multi && picked.length > 0 && (
-        <div className="pb-safe animate-rise absolute inset-x-0 bottom-0 bg-gradient-to-t from-bg via-bg/95 to-transparent px-5 pt-8">
+        <div className="pb-safe animate-slide-up absolute inset-x-0 bottom-0 bg-gradient-to-t from-sheet via-sheet/95 to-transparent px-5 pt-8">
           <Button
             className="w-full"
             onClick={() => {
@@ -140,13 +140,13 @@ export function ExercisePicker({
 
 export function SearchField({ value, onChange, placeholder, dark }: { value: string; onChange: (v: string) => void; placeholder: string; dark?: boolean }) {
   return (
-    <label className={`flex h-12 items-center gap-2.5 rounded-[16px] px-4 ${dark ? "glass text-ice/70" : "bg-raised text-muted shadow-card"}`}>
-      <IconSearch size={19} />
+    <label className={`flex h-12 items-center gap-2.5 rounded-[15px] px-4 ${dark ? "bg-white/[0.09] text-ice/70 ring-1 ring-inset ring-white/[0.08]" : "bg-card text-muted shadow-card"}`}>
+      <IconSearch size={19} strokeWidth={2} />
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`w-full bg-transparent font-medium outline-none ${dark ? "text-white placeholder:text-ice/55" : "text-ink placeholder:text-muted"}`}
+        className={`w-full bg-transparent font-medium outline-none ${dark ? "text-white placeholder:text-ice/55" : "text-ink placeholder:text-faint"}`}
       />
     </label>
   );
@@ -172,13 +172,13 @@ export function CreateExercise({
     onDone(id);
   };
 
-  const field = "h-12 w-full rounded-[14px] bg-soft px-3.5 font-medium outline-none focus:ring-2 focus:ring-royal/40";
+  const field = "h-12 w-full rounded-[14px] bg-soft px-3.5 font-medium text-ink outline-none placeholder:text-faint focus:ring-2 focus:ring-blue/40";
 
   return (
-    <div className="animate-rise mb-3 rounded-[24px] bg-card p-4 shadow-card">
-      <div className="mb-3 flex items-center gap-3">
+    <div className="animate-rise card mb-3 p-4">
+      <div className="mb-3.5 flex items-center gap-3">
         <MuscleBadge muscle={muscle} size={40} />
-        <p className="font-display text-[18px] font-extrabold tracking-[-0.015em]">Novo exercício</p>
+        <p className="t-head text-[18px]">Novo exercício</p>
       </div>
       <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome do exercício" className={field} />
       <div className="mt-2.5 grid grid-cols-2 gap-2.5">

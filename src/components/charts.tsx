@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 
 /* Gráficos do Hexis: SVG feito à mão, uma série só (azul royal),
    grade discreta, rótulo só no ponto que importa e toque pra ver o valor. */
 
-const ROYAL = "#2f6bff";
+const ROYAL = "var(--color-blue)";
 const ROYAL_SOFT = "var(--color-bar-soft)";
 const NAVY = "var(--color-ink)";
 const GRID = "var(--color-line)";
@@ -40,12 +40,12 @@ function Tooltip({ x, y, width, title, value, caption }: { x: number; y: number;
   const left = Math.min(Math.max(x - W / 2, 0), width - W);
   return (
     <div
-      className="animate-fade pointer-events-none absolute z-10 rounded-[14px] bg-navy px-3 py-2 text-white shadow-float ring-1 ring-white/10"
-      style={{ left, top: Math.max(0, y - 66), width: W }}
+      className="animate-fade pointer-events-none absolute z-10 rounded-[14px] bg-ink px-3 py-2 text-bg shadow-float"
+      style={{ left, top: Math.max(0, y - 70), width: W }}
     >
-      <p className="truncate text-[11px] font-semibold text-ice/70">{title}</p>
-      <p className="tabular font-display text-[16px] leading-tight font-extrabold">{value}</p>
-      {caption && <p className="truncate text-[11px] text-ice/70">{caption}</p>}
+      <p className="truncate text-[11.5px] font-medium opacity-70">{title}</p>
+      <p className="t-num text-[20px] leading-tight">{value}</p>
+      {caption && <p className="truncate text-[11.5px] opacity-70">{caption}</p>}
     </div>
   );
 }
@@ -74,7 +74,7 @@ export function BarChart({ data, format, height = 190, emptyText = "Sem dados ai
   const top = Math.max(step * 2, Math.ceil((max || 1) / step) * step);
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
   const slot = innerW / Math.max(1, data.length);
-  const bw = Math.min(24, slot * 0.56);
+  const bw = Math.min(26, slot * 0.6);
   const y = (v: number) => padT + innerH - (v / top) * innerH;
   const last = data.length - 1;
 
@@ -84,8 +84,8 @@ export function BarChart({ data, format, height = 190, emptyText = "Sem dados ai
         <svg width={width} height={height} role="img" aria-label="Gráfico de barras">
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={padL} x2={width - padR} y1={y(t)} y2={y(t)} style={{ stroke: GRID }} strokeWidth={1} />
-              <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize={10.5} style={{ fill: AXIS_TEXT }} fontWeight={600}>
+              <line x1={padL} x2={width - padR} y1={y(t)} y2={y(t)} style={{ stroke: GRID }} strokeWidth={1} strokeDasharray={t === 0 ? undefined : "2 4"} />
+              <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize={12} className="t-num" style={{ fill: AXIS_TEXT }}>
                 {compact(t)}
               </text>
             </g>
@@ -95,7 +95,7 @@ export function BarChart({ data, format, height = 190, emptyText = "Sem dados ai
             const h = Math.max(0, (d.value / top) * innerH);
             const x0 = cx - bw / 2;
             const y0 = padT + innerH - h;
-            const r = Math.min(4, h, bw / 2);
+            const r = Math.min(6, h, bw / 2);
             const fill = sel === i ? NAVY : i === last ? ROYAL : ROYAL_SOFT;
             return (
               <g key={d.key}>
@@ -105,11 +105,11 @@ export function BarChart({ data, format, height = 190, emptyText = "Sem dados ai
                     style={{ fill, transition: "fill .2s" }}
                   />
                 )}
-                <text x={cx} y={height - 6} textAnchor="middle" fontSize={10.5} fontWeight={i === last ? 800 : 600} style={{ fill: i === last ? INK : AXIS_TEXT }}>
+                <text x={cx} y={height - 6} textAnchor="middle" fontSize={11} fontWeight={i === last ? 700 : 500} style={{ fill: i === last ? INK : AXIS_TEXT }}>
                   {d.label}
                 </text>
                 {i === last && sel === null && d.value > 0 && (
-                  <text x={cx} y={y0 - 7} textAnchor="middle" fontSize={11.5} fontWeight={800} style={{ fill: INK }} className="tabular">
+                  <text x={cx} y={y0 - 8} textAnchor="middle" fontSize={15} style={{ fill: INK }} className="t-num">
                     {format(d.value)}
                   </text>
                 )}
@@ -120,7 +120,7 @@ export function BarChart({ data, format, height = 190, emptyText = "Sem dados ai
           })}
         </svg>
       )}
-      {max === 0 && width > 0 && <p className="absolute inset-x-0 top-[38%] text-center text-[13px] font-semibold text-muted">{emptyText}</p>}
+      {max === 0 && width > 0 && <p className="absolute inset-x-0 top-[38%] text-center text-[14px] font-medium text-muted">{emptyText}</p>}
       {sel !== null && data[sel] && (
         <Tooltip
           x={padL + slot * sel + slot / 2}
@@ -186,41 +186,41 @@ export function LineChart({ points, format, height = 210 }: { points: LinePoint[
         <svg width={width} height={height} role="img" aria-label="Gráfico de linha">
           <defs>
             <linearGradient id="lc-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={ROYAL} stopOpacity={0.16} />
-              <stop offset="1" stopColor={ROYAL} stopOpacity={0.01} />
+              <stop offset="0" style={{ stopColor: ROYAL, stopOpacity: 0.18 }} />
+              <stop offset="1" style={{ stopColor: ROYAL, stopOpacity: 0 }} />
             </linearGradient>
           </defs>
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={padL} x2={width - padR} y1={y(t)} y2={y(t)} style={{ stroke: GRID }} strokeWidth={1} />
-              <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize={10.5} style={{ fill: AXIS_TEXT }} fontWeight={600}>
+              <line x1={padL} x2={width - padR} y1={y(t)} y2={y(t)} style={{ stroke: GRID }} strokeWidth={1} strokeDasharray={t === 0 ? undefined : "2 4"} />
+              <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize={12} className="t-num" style={{ fill: AXIS_TEXT }}>
                 {compact(t)}
               </text>
             </g>
           ))}
           {area && <path d={area} fill="url(#lc-area)" />}
-          {points.length > 1 && <path d={line} fill="none" stroke={ROYAL} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
+          {points.length > 1 && <path d={line} fill="none" style={{ stroke: ROYAL }} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" />}
           {sel !== null && <line x1={x(sel)} x2={x(sel)} y1={padT - 4} y2={padT + innerH} style={{ stroke: NAVY }} strokeOpacity={0.25} strokeWidth={1} />}
           {points.map((p, i) => (
             <circle
               key={p.key}
               cx={x(i)}
               cy={y(p.y)}
-              r={i === last || i === sel ? 5.5 : 4}
+              r={i === sel ? 6 : i === last ? 5.5 : 3}
               style={{ fill: i === sel ? NAVY : ROYAL, stroke: "var(--color-card)", transition: "r .15s" }}
-              strokeWidth={2}
+              strokeWidth={i === last || i === sel ? 2.5 : 1.5}
             />
           ))}
           {sel === null && (
-            <text x={Math.min(x(last), width - padR - 2)} y={y(points[last].y) - 12} textAnchor={points.length === 1 ? "middle" : "end"} fontSize={12} fontWeight={800} style={{ fill: INK }}>
+            <text x={Math.min(x(last), width - padR - 2)} y={y(points[last].y) - 13} textAnchor={points.length === 1 ? "middle" : "end"} fontSize={16} className="t-num" style={{ fill: INK }}>
               {format(points[last].y)}
             </text>
           )}
-          <text x={x(0)} y={height - 6} textAnchor={points.length === 1 ? "middle" : "start"} fontSize={10.5} fontWeight={600} style={{ fill: AXIS_TEXT }}>
+          <text x={x(0)} y={height - 6} textAnchor={points.length === 1 ? "middle" : "start"} fontSize={11} fontWeight={500} style={{ fill: AXIS_TEXT }}>
             {points[0].axis}
           </text>
           {points.length > 1 && (
-            <text x={x(last)} y={height - 6} textAnchor="end" fontSize={10.5} fontWeight={800} style={{ fill: INK }}>
+            <text x={x(last)} y={height - 6} textAnchor="end" fontSize={11} fontWeight={700} style={{ fill: INK }}>
               {points[last].axis}
             </text>
           )}
